@@ -14,7 +14,8 @@ import CartScreen            from '../screens/CartScreen';
 import CartListScreen        from '../screens/CartListScreen';
 import PaymentScreen         from '../screens/PaymentScreen';
 import OrderSuccessScreen    from '../screens/OrderSuccessScreen';
-import OrderStatusScreen     from '../screens/OrderStatusScreen';
+import OrderSuccessScreenNew from '../screens/OrderSuccessScreenNew';
+import OrderStatusScreen     from '../screens/OrderStatusScreenNew';
 import MyOrdersScreen        from '../screens/MyOrdersScreen';
 import ProfileScreen         from '../screens/ProfileScreen';
 /* ────────────────────────────────────────── */
@@ -61,7 +62,7 @@ const CartStack = () => (
     <Stack.Screen name="CartMain"      component={CartScreen} />
     <Stack.Screen name="CartList"      component={CartListScreen} />
     <Stack.Screen name="Payment"       component={PaymentScreen} />
-    <Stack.Screen name="OrderSuccess"  component={OrderSuccessScreen} />
+    <Stack.Screen name="OrderSuccess"  component={OrderSuccessScreenNew} />
     <Stack.Screen name="OrderStatus"   component={OrderStatusScreen} />
   </Stack.Navigator>
 );

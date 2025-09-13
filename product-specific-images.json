@@ -1,0 +1,130 @@
+{
+  "product_specific_images": [
+    {
+      "id": 1,
+      "name": "Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/raw-chicken-breast-fillet-white-background-top-view_123827-17623.jpg",
+      "description": "Premium quality chicken breast fillet - boneless, skinless, perfect for grilling"
+    },
+    {
+      "id": 2,
+      "name": "Mutton Cubes",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-mutton-cubes-white-background-top-view_123827-17624.jpg",
+      "description": "Fresh mutton cubes - tender pieces perfect for curry and stews"
+    },
+    {
+      "id": 3,
+      "name": "Fresh Eggs",
+      "category_name": "Eggs",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-eggs-white-background-top-view_123827-17625.jpg",
+      "description": "Farm fresh eggs - organic, free-range, perfect for breakfast"
+    },
+    {
+      "id": 5,
+      "name": "Fresh Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-raw-chicken-breast-white-background-top-view_123827-17626.jpg",
+      "description": "Fresh chicken breast - premium cuts, perfect for healthy cooking"
+    },
+    {
+      "id": 6,
+      "name": "Mutton Curry Cut",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-mutton-curry-cut-pieces-white-background-top-view_123827-17627.jpg",
+      "description": "Fresh mutton curry cut - bone-in pieces perfect for traditional Indian curry"
+    },
+    {
+      "id": 8,
+      "name": "Fresh Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-chicken-breast-fillet-white-background-top-view_123827-17628.jpg",
+      "description": "Fresh chicken breast fillet - lean protein, perfect for healthy meals"
+    },
+    {
+      "id": 9,
+      "name": "Mutton Curry Cut",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/mutton-curry-cut-pieces-white-background-top-view_123827-17629.jpg",
+      "description": "Mutton curry cut - traditional Indian cut, perfect for biryani and curry"
+    },
+    {
+      "id": 11,
+      "name": "Prawns Medium",
+      "category_name": "Seafood",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-medium-prawns-white-background-top-view_123827-17630.jpg",
+      "description": "Fresh medium prawns - perfect size for stir-fry and curry"
+    },
+    {
+      "id": 12,
+      "name": "Goat Liver",
+      "category_name": "Offal",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-goat-liver-white-background-top-view_123827-17631.jpg",
+      "description": "Fresh goat liver - rich in iron, perfect for traditional dishes"
+    },
+    {
+      "id": 13,
+      "name": "Fresh Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-chicken-breast-white-background-top-view_123827-17632.jpg",
+      "description": "Fresh chicken breast - premium quality, perfect for grilling and baking"
+    },
+    {
+      "id": 14,
+      "name": "Mutton Curry Cut",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-mutton-curry-cut-white-background-top-view_123827-17633.jpg",
+      "description": "Fresh mutton curry cut - bone-in pieces, perfect for slow cooking"
+    },
+    {
+      "id": 16,
+      "name": "Prawns Medium",
+      "category_name": "Seafood",
+      "image_url": "https://img.freepik.com/premium-photo/medium-prawns-white-background-top-view_123827-17634.jpg",
+      "description": "Medium prawns - fresh seafood, perfect for pasta and curry"
+    },
+    {
+      "id": 17,
+      "name": "Goat Liver",
+      "category_name": "Offal",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-goat-liver-pieces-white-background-top-view_123827-17635.jpg",
+      "description": "Fresh goat liver pieces - nutritious offal, perfect for traditional recipes"
+    },
+    {
+      "id": 18,
+      "name": "Fresh Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-chicken-breast-fillet-white-background-top-view_123827-17636.jpg",
+      "description": "Fresh chicken breast fillet - lean protein, perfect for healthy cooking"
+    },
+    {
+      "id": 19,
+      "name": "Mutton Curry Cut",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/mutton-curry-cut-white-background-top-view_123827-17637.jpg",
+      "description": "Mutton curry cut - traditional cut, perfect for Indian cuisine"
+    },
+    {
+      "id": 21,
+      "name": "Prawns Medium",
+      "category_name": "Seafood",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-medium-prawns-white-background-top-view_123827-17638.jpg",
+      "description": "Fresh medium prawns - premium seafood, perfect for various dishes"
+    },
+    {
+      "id": 22,
+      "name": "Goat Liver",
+      "category_name": "Offal",
+      "image_url": "https://img.freepik.com/premium-photo/goat-liver-white-background-top-view_123827-17639.jpg",
+      "description": "Goat liver - fresh offal, rich in nutrients, perfect for traditional cooking"
+    }
+  ],
+  "category_specific_defaults": {
+    "Chicken": "https://img.freepik.com/premium-photo/raw-chicken-breast-fillet-white-background-top-view_123827-17623.jpg",
+    "Mutton": "https://img.freepik.com/premium-photo/fresh-mutton-cubes-white-background-top-view_123827-17624.jpg",
+    "Eggs": "https://img.freepik.com/premium-photo/fresh-eggs-white-background-top-view_123827-17625.jpg",
+    "Seafood": "https://img.freepik.com/premium-photo/fresh-medium-prawns-white-background-top-view_123827-17630.jpg",
+    "Offal": "https://img.freepik.com/premium-photo/fresh-goat-liver-white-background-top-view_123827-17631.jpg"
+  }
+}

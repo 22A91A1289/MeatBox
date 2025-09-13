@@ -1,0 +1,130 @@
+{
+  "product_images": [
+    {
+      "id": 1,
+      "name": "Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-raw-chicken-breast-fillet-white-background_123827-17606.jpg",
+      "description": "Premium quality chicken breast fillet"
+    },
+    {
+      "id": 2,
+      "name": "Mutton Cubes",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-raw-mutton-cubes-white-background_123827-17607.jpg",
+      "description": "Fresh mutton cubes for curry"
+    },
+    {
+      "id": 3,
+      "name": "Fresh Eggs",
+      "category_name": "Eggs",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-eggs-white-background_123827-17608.jpg",
+      "description": "Farm fresh eggs"
+    },
+    {
+      "id": 5,
+      "name": "Fresh Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/raw-chicken-breast-pieces-white-background_123827-17609.jpg",
+      "description": "Premium chicken breast cuts"
+    },
+    {
+      "id": 6,
+      "name": "Mutton Curry Cut",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-mutton-curry-cut-pieces-white-background_123827-17610.jpg",
+      "description": "Fresh mutton pieces for curry"
+    },
+    {
+      "id": 8,
+      "name": "Fresh Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/raw-chicken-breast-fillet-white-background_123827-17611.jpg",
+      "description": "Premium chicken breast cuts"
+    },
+    {
+      "id": 9,
+      "name": "Mutton Curry Cut",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-mutton-curry-cut-white-background_123827-17612.jpg",
+      "description": "Fresh mutton pieces for curry"
+    },
+    {
+      "id": 11,
+      "name": "Prawns Medium",
+      "category_name": "Seafood",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-medium-prawns-white-background_123827-17613.jpg",
+      "description": "Fresh medium-sized prawns"
+    },
+    {
+      "id": 12,
+      "name": "Goat Liver",
+      "category_name": "Offal",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-goat-liver-white-background_123827-17614.jpg",
+      "description": "Fresh goat liver pieces"
+    },
+    {
+      "id": 13,
+      "name": "Fresh Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/raw-chicken-breast-white-background_123827-17615.jpg",
+      "description": "Premium chicken breast cuts"
+    },
+    {
+      "id": 14,
+      "name": "Mutton Curry Cut",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-mutton-curry-cut-pieces-white-background_123827-17616.jpg",
+      "description": "Fresh mutton pieces for curry"
+    },
+    {
+      "id": 16,
+      "name": "Prawns Medium",
+      "category_name": "Seafood",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-prawns-medium-size-white-background_123827-17617.jpg",
+      "description": "Fresh medium-sized prawns"
+    },
+    {
+      "id": 17,
+      "name": "Goat Liver",
+      "category_name": "Offal",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-goat-liver-pieces-white-background_123827-17618.jpg",
+      "description": "Fresh goat liver pieces"
+    },
+    {
+      "id": 18,
+      "name": "Fresh Chicken Breast",
+      "category_name": "Chicken",
+      "image_url": "https://img.freepik.com/premium-photo/raw-chicken-breast-fillet-white-background_123827-17619.jpg",
+      "description": "Premium chicken breast cuts"
+    },
+    {
+      "id": 19,
+      "name": "Mutton Curry Cut",
+      "category_name": "Mutton",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-mutton-curry-cut-white-background_123827-17620.jpg",
+      "description": "Fresh mutton pieces for curry"
+    },
+    {
+      "id": 21,
+      "name": "Prawns Medium",
+      "category_name": "Seafood",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-medium-prawns-white-background_123827-17621.jpg",
+      "description": "Fresh medium-sized prawns"
+    },
+    {
+      "id": 22,
+      "name": "Goat Liver",
+      "category_name": "Offal",
+      "image_url": "https://img.freepik.com/premium-photo/fresh-goat-liver-white-background_123827-17622.jpg",
+      "description": "Fresh goat liver pieces"
+    }
+  ],
+  "category_default_images": {
+    "Chicken": "https://img.freepik.com/premium-photo/fresh-raw-chicken-breast-fillet-white-background_123827-17606.jpg",
+    "Mutton": "https://img.freepik.com/premium-photo/fresh-raw-mutton-cubes-white-background_123827-17607.jpg",
+    "Eggs": "https://img.freepik.com/premium-photo/fresh-eggs-white-background_123827-17608.jpg",
+    "Seafood": "https://img.freepik.com/premium-photo/fresh-medium-prawns-white-background_123827-17613.jpg",
+    "Offal": "https://img.freepik.com/premium-photo/fresh-goat-liver-white-background_123827-17614.jpg"
+  }
+}

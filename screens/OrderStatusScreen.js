@@ -14,18 +14,23 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
-import Geolocation from 'react-native-geolocation-service';
+// import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
+// import Geolocation from 'react-native-geolocation-service';
 import { Colors } from '../constants/Colors';
 import ResponsiveUtils from '../utils/ResponsiveUtils';
 import SocketService from '../services/SocketService';
+import apiService from '../services/ApiService';
 
 const { width, height } = Dimensions.get('window');
 
 const OrderStatusScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
-  const [currentStatus, setCurrentStatus] = useState('out_for_delivery');
+  const [currentStatus, setCurrentStatus] = useState('pending');
   const [showMap, setShowMap] = useState(false);
+  const [mapAvailable, setMapAvailable] = useState(false);
+  const [orderData, setOrderData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   
   // Location states
   const [driverLocation, setDriverLocation] = useState(null);
@@ -39,47 +44,167 @@ const OrderStatusScreen = ({ navigation, route }) => {
   const slideInAnim = React.useRef(new Animated.Value(30)).current;
 
   // Get order details from route params
-  const orderId = route?.params?.orderId || '#MB0001';
+  const orderId = route?.params?.orderId || route?.params?.order?.id || 1;
   const orderDate = route?.params?.orderDate || 'May 26, 2025';
 
-  const orderStatuses = [
-    {
-      id: 'confirmed',
-      title: 'Order Confirmed',
-      time: 'May 26, 10:30 AM',
-      description: 'Your order has been received and confirmed.',
-      completed: true,
-      iconName: 'checkmark-circle',
-      color: '#4CAF50'
-    },
-    {
-      id: 'packed',
-      title: 'Order Packed',
-      time: 'May 26, 10:40 AM',
-      description: 'Your meat products have been carefully packed.',
-      completed: true,
-      iconName: 'cube',
-      color: '#FF9800'
-    },
-    {
-      id: 'out_for_delivery',
-      title: 'Out for Delivery',
-      time: 'May 26, 10:50 AM',
-      description: 'Your order is on the way to your location.',
-      completed: true,
-      iconName: 'car',
-      color: '#2196F3'
-    },
-    {
-      id: 'delivered',
-      title: 'Delivered',
-      time: 'Pending',
-      description: 'Your order will be delivered to your doorstep.',
-      completed: false,
-      iconName: 'home',
-      color: '#9E9E9E'
+  // Check if map is available
+  useEffect(() => {
+    // Check if MapView is available
+    try {
+      // MapView is commented out, so set to false
+      setMapAvailable(false);
+    } catch (error) {
+      console.warn('OrderStatusScreen: MapView not available:', error);
+      setMapAvailable(false);
     }
-  ];
+  }, []);
+
+  // Load order data from API or local storage
+  useEffect(() => {
+    const loadOrderData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        console.log('OrderStatusScreen: Loading order data for ID:', orderId);
+        
+        let orderData = null;
+        
+        // First, try to load from local storage
+        try {
+          const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+          const localOrdersData = await AsyncStorage.getItem('localOrders');
+          if (localOrdersData) {
+            const localOrders = JSON.parse(localOrdersData);
+            const localOrder = localOrders.find(order => 
+              order.id === orderId || order.order_number === orderId
+            );
+            
+            if (localOrder) {
+              orderData = localOrder;
+              console.log('OrderStatusScreen: Order found in local storage:', localOrder);
+            }
+          }
+        } catch (localError) {
+          console.warn('OrderStatusScreen: Local storage error:', localError);
+        }
+        
+        // If not found in local storage, try API
+        if (!orderData) {
+          try {
+            await apiService.init();
+            const response = await apiService.getOrderById(orderId);
+            
+            if (response.success && response.data) {
+              orderData = response.data;
+              console.log('OrderStatusScreen: Order loaded from API:', response.data);
+            }
+          } catch (apiError) {
+            console.warn('OrderStatusScreen: API error:', apiError);
+          }
+        }
+        
+        // If still no order data, use route params as fallback
+        if (!orderData && route?.params?.order) {
+          orderData = route.params.order;
+          console.log('OrderStatusScreen: Using order from route params:', orderData);
+        }
+        
+        if (orderData) {
+          setOrderData(orderData);
+          setCurrentStatus(orderData.status || 'confirmed');
+          console.log('OrderStatusScreen: Order data set:', orderData);
+        } else {
+          console.warn('OrderStatusScreen: No order data found');
+          setError('Order not found');
+        }
+        
+      } catch (error) {
+        console.error('OrderStatusScreen: Error loading order data:', error);
+        setError('Failed to load order data');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (orderId) {
+      loadOrderData();
+    }
+  }, [orderId]);
+
+  // Dynamic order statuses based on current status
+  const getOrderStatuses = () => {
+    // Fallback order data if none available
+    const fallbackOrderData = {
+      created_at: new Date().toISOString(),
+      total_amount: route?.params?.order?.total_amount || 0,
+      payment_method: route?.params?.order?.payment_method || 'UPI',
+      status: currentStatus
+    };
+    
+    const order = orderData || fallbackOrderData;
+    
+    const statuses = [
+      {
+        id: 'pending',
+        title: 'Order Placed',
+        time: order?.created_at ? new Date(order.created_at).toLocaleString() : 'Just now',
+        description: 'Your order has been placed and is being processed.',
+        completed: ['pending', 'confirmed', 'preparing', 'ready_for_pickup', 'out_for_delivery', 'delivered'].includes(currentStatus),
+        iconName: 'receipt',
+        color: '#FF9800'
+      },
+      {
+        id: 'confirmed',
+        title: 'Order Confirmed',
+        time: order?.created_at ? new Date(new Date(order.created_at).getTime() + 5 * 60000).toLocaleString() : 'Soon',
+        description: 'Your order has been received and confirmed.',
+        completed: ['confirmed', 'preparing', 'ready_for_pickup', 'out_for_delivery', 'delivered'].includes(currentStatus),
+        iconName: 'checkmark-circle',
+        color: '#4CAF50'
+      },
+      {
+        id: 'preparing',
+        title: 'Preparing',
+        time: order?.created_at ? new Date(new Date(order.created_at).getTime() + 15 * 60000).toLocaleString() : 'Soon',
+        description: 'Your meat products are being prepared.',
+        completed: ['preparing', 'ready_for_pickup', 'out_for_delivery', 'delivered'].includes(currentStatus),
+        iconName: 'restaurant',
+        color: '#FF5722'
+      },
+      {
+        id: 'ready_for_pickup',
+        title: 'Ready for Pickup',
+        time: order?.created_at ? new Date(new Date(order.created_at).getTime() + 25 * 60000).toLocaleString() : 'Soon',
+        description: 'Your order is ready and waiting for pickup.',
+        completed: ['ready_for_pickup', 'out_for_delivery', 'delivered'].includes(currentStatus),
+        iconName: 'cube',
+        color: '#FF9800'
+      },
+      {
+        id: 'out_for_delivery',
+        title: 'Out for Delivery',
+        time: order?.created_at ? new Date(new Date(order.created_at).getTime() + 35 * 60000).toLocaleString() : 'Soon',
+        description: 'Your order is on the way to your location.',
+        completed: ['out_for_delivery', 'delivered'].includes(currentStatus),
+        iconName: 'car',
+        color: '#2196F3'
+      },
+      {
+        id: 'delivered',
+        title: 'Delivered',
+        time: order?.created_at ? new Date(new Date(order.created_at).getTime() + 45 * 60000).toLocaleString() : 'Soon',
+        description: 'Your order has been delivered successfully.',
+        completed: currentStatus === 'delivered',
+        iconName: 'home',
+        color: '#9C27B0'
+      }
+    ];
+    
+    return statuses;
+  };
+
+  const orderStatuses = getOrderStatuses();
 
   const deliveryPartner = {
     name: 'Sai Kumar Nimma',
@@ -112,7 +237,12 @@ const OrderStatusScreen = ({ navigation, route }) => {
     connectToSocket();
 
     return () => {
-      SocketService.disconnect();
+      try {
+        SocketService.disconnect();
+        SocketService.cleanup();
+      } catch (error) {
+        console.warn('Error during cleanup:', error);
+      }
     };
   }, []);
 
@@ -131,6 +261,11 @@ const OrderStatusScreen = ({ navigation, route }) => {
       await fetchTrackingData();
     } catch (error) {
       console.error('Error setting up location tracking:', error);
+      // Set fallback customer location (Bangalore)
+      setCustomerLocation({
+        latitude: 12.9716,
+        longitude: 77.5946,
+      });
     } finally {
       setLocationLoading(false);
     }
@@ -138,55 +273,88 @@ const OrderStatusScreen = ({ navigation, route }) => {
 
   const getCurrentLocation = () => {
     return new Promise((resolve, reject) => {
-      Geolocation.getCurrentPosition(
-        (position) => {
-          resolve({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-          });
-        },
-        (error) => reject(error),
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 10000,
-        }
-      );
+      try {
+        // Geolocation is commented out, use fallback location
+        console.warn('Geolocation not available, using fallback location');
+        resolve({
+          latitude: 16.8492, // Your current location
+          longitude: 81.9796,
+        });
+      } catch (error) {
+        console.warn('Geolocation not available, using fallback location:', error);
+        // Fallback to Bangalore coordinates
+        resolve({
+          latitude: 12.9716,
+          longitude: 77.5946,
+        });
+      }
     });
   };
 
   const fetchTrackingData = async () => {
     try {
-      // Replace with your actual API endpoint
-      const response = await fetch(`http://192.168.1.100:3000/api/location/orders/${orderId}/tracking`);
-      const data = await response.json();
+      // Mock tracking data for development
+      console.log('📡 Fetching mock tracking data for order:', orderId);
       
-      if (data.success) {
-        setTrackingData(data.data);
-        
-        if (data.data.currentLocation) {
-          setDriverLocation({
-            latitude: parseFloat(data.data.currentLocation.current_latitude),
-            longitude: parseFloat(data.data.currentLocation.current_longitude),
-          });
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      const mockTrackingData = {
+        orderId: orderId,
+        currentStatus: 'out_for_delivery',
+        estimatedDelivery: new Date(Date.now() + 30 * 60 * 1000).toISOString(), // 30 mins from now
+        currentLocation: {
+          current_latitude: 12.9716 + 0.005,
+          current_longitude: 77.5946 + 0.005,
+        },
+        driverInfo: {
+          name: 'Sai Kumar Nimma',
+          phone: '+91 98765 43210',
+          rating: 4.8,
         }
+      };
+      
+      setTrackingData(mockTrackingData);
+      
+      if (mockTrackingData.currentLocation) {
+        setDriverLocation({
+          latitude: parseFloat(mockTrackingData.currentLocation.current_latitude),
+          longitude: parseFloat(mockTrackingData.currentLocation.current_longitude),
+        });
       }
+      
+      console.log('✅ Mock tracking data loaded successfully');
     } catch (error) {
       console.error('Error fetching tracking data:', error);
+      // Set fallback data
+      setTrackingData({
+        orderId: orderId,
+        currentStatus: 'out_for_delivery',
+        estimatedDelivery: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      });
     }
   };
 
   const connectToSocket = () => {
-    SocketService.connect();
-    SocketService.joinOrderRoom(orderId);
+    try {
+      SocketService.connect();
+      SocketService.joinOrderRoom(orderId);
 
-    // Listen for real-time driver location updates
-    SocketService.socket?.on('delivery_location_update', (update) => {
-      if (update.orderId == orderId) {
-        setDriverLocation(update.location);
-        console.log('📍 Driver location updated:', update.location);
-      }
-    });
+      // Listen for real-time driver location updates
+      SocketService.on('delivery_location_update', (update) => {
+        if (update.orderId === orderId) {
+          setDriverLocation(update.location);
+          console.log('📍 Driver location updated:', update.location);
+        }
+      });
+    } catch (error) {
+      console.warn('Socket connection failed, using mock data:', error);
+      // Set mock driver location for development
+      setDriverLocation({
+        latitude: 12.9716 + 0.005,
+        longitude: 77.5946 + 0.005,
+      });
+    }
   };
 
   const calculateETA = () => {
@@ -388,6 +556,9 @@ const OrderStatusScreen = ({ navigation, route }) => {
             }}
             showsUserLocation={true}
             showsMyLocationButton={true}
+            onError={(error) => {
+              console.warn('MapView error:', error);
+            }}
           >
             {/* Customer Location Marker */}
             {customerLocation && (
@@ -429,6 +600,87 @@ const OrderStatusScreen = ({ navigation, route }) => {
       </SafeAreaView>
     </Modal>
   );
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <SafeAreaView style={[styles.container, { paddingTop: insets.top }]}>
+        <StatusBar backgroundColor="#F8F9FE" barStyle="dark-content" />
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={Colors.primary} />
+          <Text style={styles.loadingText}>Loading order details...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Error state
+  if (error && !orderData) {
+    return (
+      <SafeAreaView style={[styles.container, { paddingTop: insets.top }]}>
+        <StatusBar backgroundColor="#F8F9FE" barStyle="dark-content" />
+        <View style={styles.errorContainer}>
+          <Ionicons name="alert-circle" size={80} color="#FF6B6B" />
+          <Text style={styles.errorText}>Order not found</Text>
+          <Text style={styles.errorSubtext}>This order may not exist or has been removed.</Text>
+          <TouchableOpacity 
+            style={styles.retryButton}
+            onPress={() => {
+              setError(null);
+              setIsLoading(true);
+              // Reload order data with both local and API
+              const loadOrderData = async () => {
+                try {
+                  let orderData = null;
+                  
+                  // Try local storage first
+                  try {
+                    const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+                    const localOrdersData = await AsyncStorage.getItem('localOrders');
+                    if (localOrdersData) {
+                      const localOrders = JSON.parse(localOrdersData);
+                      const localOrder = localOrders.find(order => 
+                        order.id === orderId || order.order_number === orderId
+                      );
+                      if (localOrder) {
+                        orderData = localOrder;
+                      }
+                    }
+                  } catch (localError) {
+                    console.warn('Local storage error:', localError);
+                  }
+                  
+                  // Try API if not found locally
+                  if (!orderData) {
+                    await apiService.init();
+                    const response = await apiService.getOrderById(orderId);
+                    if (response.success && response.data) {
+                      orderData = response.data;
+                    }
+                  }
+                  
+                  if (orderData) {
+                    setOrderData(orderData);
+                    setCurrentStatus(orderData.status || 'confirmed');
+                    setError(null);
+                  } else {
+                    setError('Order not found');
+                  }
+                } catch (error) {
+                  setError('Failed to load order data');
+                } finally {
+                  setIsLoading(false);
+                }
+              };
+              loadOrderData();
+            }}
+          >
+            <Text style={styles.retryButtonText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: insets.top }]}>
@@ -617,6 +869,50 @@ const styles = StyleSheet.create({
       fontWeight: '600',
       color: Colors.text,
       textAlign: 'right',
+    },
+    // Loading and error states
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
+    },
+    loadingText: {
+      marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+      fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+      color: Colors.textSecondary,
+      textAlign: 'center',
+    },
+    errorContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
+    },
+    errorText: {
+      marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+      fontSize: ResponsiveUtils.getResponsiveFontSize(18, 19, 20, 21),
+      fontWeight: 'bold',
+      color: Colors.text,
+      textAlign: 'center',
+    },
+    errorSubtext: {
+      marginTop: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+      fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
+      color: Colors.textSecondary,
+      textAlign: 'center',
+    },
+    retryButton: {
+      marginTop: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
+      backgroundColor: Colors.primary,
+      paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(24, 28, 32, 36),
+      paddingVertical: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+      borderRadius: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+    },
+    retryButtonText: {
+      color: '#FFFFFF',
+      fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+      fontWeight: '600',
     },
     // ... include all your other existing styles
   },

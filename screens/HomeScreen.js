@@ -9,16 +9,21 @@ import {
   TextInput,
   StatusBar,
   SafeAreaView,
+  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { Colors } from '../constants/Colors';
-import { deliveryAddress } from '../constants/DummyData';
 import CustomButton from '../components/CustomButton';
 import ResponsiveUtils from '../utils/ResponsiveUtils';
 import SearchBar from '../components/SearchBar';
 import { categories as dummyCategories, bestSellers as dummyBestSellers } from '../constants/DummyData';
+import apiService from '../services/ApiService';
+import { getProductImage } from '../utils/imageUtils';
+import useLocation from '../hooks/useLocation';
+import useLocationSimple from '../hooks/useLocationSimple';
+import useLocationWorking from '../hooks/useLocationWorking';
 
 
 // Add error boundary for ResponsiveUtils
@@ -63,7 +68,18 @@ const HomeScreen = ({ navigation }) => {
   const [bestSellers, setBestSellers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [userId, setUserId] = useState(null);
   const insets = useSafeAreaInsets();
+
+  // Initialize location tracking - using working version
+  const {
+    location,
+    address,
+    isLoading: locationLoading,
+    error: locationError,
+    permissionGranted,
+    refreshLocation,
+  } = useLocationWorking(userId, true);
 
   // Debug navigation state
 
@@ -98,52 +114,95 @@ const HomeScreen = ({ navigation }) => {
     navigation.navigate('ProductDetail', { product });
   };
 
-  // Load local data
+  // Load data from API and initialize user
   useEffect(() => {
-    const loadLocalData = () => {
+    const loadData = async () => {
       try {
         setIsLoading(true);
         setError(null);
         
-        console.log('HomeScreen: Loading local data...');
+        console.log('HomeScreen: Loading data from API...');
         
-        // Use local dummy data
-        setCategories(dummyCategories);
-        setBestSellers(dummyBestSellers);
+        // Initialize API service and get user info
+        const apiInit = await apiService.init();
+        if (apiInit.isAuthenticated && apiInit.userId) {
+          setUserId(apiInit.userId);
+          console.log('HomeScreen: User authenticated:', apiInit.userId);
+        }
         
-        console.log('HomeScreen: Local data loaded successfully');
-        console.log('HomeScreen: Categories loaded:', dummyCategories.length);
-        console.log('HomeScreen: Products loaded:', dummyBestSellers.length);
+        // Load categories and best sellers in parallel
+        const [categoriesResponse, bestSellersResponse] = await Promise.all([
+          apiService.getCategories(),
+          apiService.getBestSellers()
+        ]);
+        
+        if (categoriesResponse.success && Array.isArray(categoriesResponse.data)) {
+          console.log('HomeScreen: Categories API Response:', JSON.stringify(categoriesResponse.data, null, 2));
+          setCategories(categoriesResponse.data || []);
+          console.log('HomeScreen: Categories loaded:', categoriesResponse.data?.length || 0);
+        } else {
+          console.warn('HomeScreen: Failed to load categories, using dummy data');
+          console.log('HomeScreen: Categories response:', categoriesResponse);
+          setCategories(dummyCategories);
+        }
+        
+        if (bestSellersResponse.success && Array.isArray(bestSellersResponse.data)) {
+          console.log('HomeScreen: Best Sellers API Response:', JSON.stringify(bestSellersResponse.data, null, 2));
+          setBestSellers(bestSellersResponse.data || []);
+          console.log('HomeScreen: Best sellers loaded:', bestSellersResponse.data?.length || 0);
+        } else {
+          console.warn('HomeScreen: Failed to load best sellers, using dummy data');
+          console.log('HomeScreen: Best sellers response:', bestSellersResponse);
+          setBestSellers(dummyBestSellers);
+        }
+        
+        console.log('HomeScreen: Data loaded successfully');
         
       } catch (error) {
-        console.error('HomeScreen: Error loading local data:', error);
-        setError('Failed to load local data');
+        console.error('HomeScreen: Error loading data:', error);
+        setError('Failed to load data');
+        
+        // Fallback to dummy data
+        setCategories(dummyCategories);
+        setBestSellers(dummyBestSellers);
       } finally {
         setIsLoading(false);
       }
     };
 
-    loadLocalData();
+    loadData();
   }, []);
 
   const renderHeader = () => (
     <View style={homeStyles.header}>
       <View style={homeStyles.locationContainer}>
-        <Ionicons name="location-outline" size={20} color={Colors.primary} />
+        <Ionicons name="location" size={20} color={Colors.primary} />
         <View style={homeStyles.locationTextContainer}>
           <Text style={homeStyles.deliverText}>Deliver to</Text>
           <View style={homeStyles.locationRow}>
-            <Text style={homeStyles.locationText}>{deliveryAddress.location}</Text>
+            <Text style={homeStyles.locationText}>
+              {locationLoading ? 'Getting location...' : 
+               locationError ? 'Location unavailable' : 
+               address || 'Unknown location'}
+            </Text>
+            <TouchableOpacity onPress={refreshLocation} style={homeStyles.refreshButton}>
+              <Ionicons 
+                name="refresh-outline" 
+                size={16} 
+                color={Colors.primary} 
+                style={locationLoading ? homeStyles.refreshingIcon : null}
+              />
+            </TouchableOpacity>
             <Ionicons name="chevron-down" size={16} color={Colors.primary} />
           </View>
         </View>
       </View>
-             <TouchableOpacity 
-         onPress={() => navigation.navigate('Profile')}
-         style={homeStyles.profileButton}
-       >
-         <Ionicons name="person-outline" size={20} color={Colors.text} />
-       </TouchableOpacity>
+      <TouchableOpacity 
+        onPress={() => navigation.navigate('Profile')}
+        style={homeStyles.profileButton}
+      >
+        <Ionicons name="person-outline" size={20} color={Colors.text} />
+      </TouchableOpacity>
     </View>
   );
 
@@ -190,7 +249,7 @@ const HomeScreen = ({ navigation }) => {
         
         <View style={homeStyles.bannerRight}>
           <View style={homeStyles.foodPlate}>
-            <Ionicons name="restaurant" size={64} color={Colors.background} />
+            <Ionicons name="restaurant-outline" size={64} color={Colors.background} />
           </View>
           <Ionicons name="leaf-outline" size={24} color={Colors.background} style={homeStyles.herbsIcon} />
           <Ionicons name="nutrition-outline" size={20} color={Colors.background} style={homeStyles.spiceIcon} />
@@ -219,7 +278,7 @@ const HomeScreen = ({ navigation }) => {
               onPress={() => handleCategoryPress(category)}
             >
               <Text style={[homeStyles.categoryIcon, { color: category.color }]}>
-                {category.icon_name || '🍖'}
+                {category.icon || '🍖'}
               </Text>
               <Text style={homeStyles.categoryName}>{category.name}</Text>
             </TouchableOpacity>
@@ -252,13 +311,13 @@ const HomeScreen = ({ navigation }) => {
           <Text style={homeStyles.errorText}>{error}</Text>
         </View>
       ) : bestSellers.length > 0 ? (
-       <ScrollView
-  horizontal
-  showsHorizontalScrollIndicator={false}
-  contentContainerStyle={homeStyles.bestSellersList}
-  snapToAlignment="start"
-  decelerationRate="fast"
->
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={homeStyles.bestSellersList}
+          snapToAlignment="start"
+          decelerationRate="fast"
+        >
 
           {bestSellers.map((product) => (
             <TouchableOpacity
@@ -267,17 +326,20 @@ const HomeScreen = ({ navigation }) => {
               onPress={() => handleProductPress(product)}
             >
               <View style={homeStyles.productImageContainer}>
-                <Image source={{ uri: product.image_url || product.image }} style={homeStyles.productImage} />
-                {product.discount && (
+                <Image 
+                  source={{ uri: getProductImage(product) }} 
+                  style={homeStyles.productImage} 
+                />
+                {(product.calculated_discount || product.discount_percentage) && (product.calculated_discount || product.discount_percentage) > 0 && (
                   <View style={homeStyles.discountBadge}>
-                    <Text style={homeStyles.discountText}>{product.discount}</Text>
+                    <Text style={homeStyles.discountText}>{product.calculated_discount || product.discount_percentage}% OFF</Text>
                   </View>
                 )}
                 <TouchableOpacity 
                   style={homeStyles.addToCartButton}
                   onPress={() => navigation.navigate('ProductDetail', { product })}
                 >
-                  <Ionicons name="add" size={16} color={Colors.background} />
+                  <Ionicons name="add-outline" size={16} color={Colors.background} />
                 </TouchableOpacity>
               </View>
               
@@ -292,7 +354,7 @@ const HomeScreen = ({ navigation }) => {
                     • {product.quantity}
                   </Text>
                 </View>
-                <Text style={homeStyles.productPrice}>₹{product.price.toFixed(2)}</Text>
+                <Text style={homeStyles.productPrice}>₹{parseFloat(product.price || 0).toFixed(2)}</Text>
               </View>
             </TouchableOpacity>
           ))}
@@ -311,6 +373,8 @@ const HomeScreen = ({ navigation }) => {
       <ScrollView style={homeStyles.scrollView} contentContainerStyle={homeStyles.scrollContent}>
         {renderHeader()}
         {renderSearchBar()}
+        
+        
         {renderPromotionalBanner()}
         {renderCategories()}
         {renderBestSellers()}
@@ -355,6 +419,13 @@ const homeStyles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.text,
     flex: 1,
+  },
+  refreshButton: {
+    padding: 4,
+    marginRight: 8,
+  },
+  refreshingIcon: {
+    transform: [{ rotate: '45deg' }],
   },
   profileButton: {
     width: safeResponsiveUtils.getResponsiveSize(40, 44, 48, 52),

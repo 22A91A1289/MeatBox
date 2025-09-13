@@ -1,5 +1,6 @@
 // screens/CartScreen.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -16,6 +17,9 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors } from '../constants/Colors';
 import ResponsiveUtils from '../utils/ResponsiveUtils';
 import SearchBar from '../components/SearchBar';
+import apiService from '../services/ApiService';
+import { getProductImage } from '../utils/imageUtils';
+import useLocationWorking from '../hooks/useLocationWorking';
 
 const CartScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
@@ -23,72 +27,112 @@ const CartScreen = ({ navigation, route }) => {
   // Check if a product was added from ProductDetailScreen
   const addedProduct = route?.params?.addedProduct;
   
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 1,
-      name: 'Chicken Fresh meat',
-      image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400',
-      price: 230.00,
-      rating: 4.8,
-      quantity: '500g',
-      count: 1,
-    },
-    {
-      id: 2,
-      name: 'Mutton Fresh meat',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400',
-      price: 480.00,
-      rating: 4.8,
-      quantity: '500g',
-      count: 1,
-    },
-    {
-      id: 3,
-      name: 'Boiled Eggs',
-      image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400',
-      price: 50.00,
-      rating: 4.8,
-      quantity: '10 Eggs',
-      count: 1,
-    },
-  ]);
+  const [cartItems, setCartItems] = useState([]);
+  const [cartSummary, setCartSummary] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [userId, setUserId] = useState(null);
 
-  // Add new product to cart when it's added
-  React.useEffect(() => {
-    if (addedProduct) {
-      const newCartItem = {
-        id: addedProduct.id,
-        name: addedProduct.name,
-        image: addedProduct.image,
-        price: addedProduct.price,
-        rating: 4.8,
-        quantity: addedProduct.unit,
-        count: addedProduct.quantity,
-      };
+  // Initialize location tracking
+  const {
+    location,
+    address,
+    isLoading: locationLoading,
+    error: locationError,
+    permissionGranted,
+    refreshLocation,
+  } = useLocationWorking(userId, true);
+
+  // Load cart data from API
+  const loadCartData = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
       
-      setCartItems(prevItems => {
-        // Check if product already exists in cart
-        const existingItemIndex = prevItems.findIndex(item => 
-          item.name === addedProduct.name && item.quantity === addedProduct.unit
-        );
-        
-        if (existingItemIndex !== -1) {
-          // Update quantity of existing item
-          const updatedItems = [...prevItems];
-          updatedItems[existingItemIndex].count += addedProduct.quantity;
-          return updatedItems;
-        } else {
-          // Add new item to cart
-          return [...prevItems, newCartItem];
-        }
-      });
+      console.log('CartScreen: Loading cart data from API...');
+      
+      // Initialize API service
+      await apiService.init();
+      
+      const response = await apiService.getCart();
+      
+      if (response.success && response.data && Array.isArray(response.data.items)) {
+        setCartItems(response.data.items || []);
+        setCartSummary(response.data.summary || null);
+        console.log('CartScreen: Cart loaded:', response.data.items?.length || 0, 'items');
+        console.log('CartScreen: Cart summary:', response.data.summary);
+      } else {
+        console.warn('CartScreen: Failed to load cart data');
+        setCartItems([]);
+        setCartSummary(null);
+      }
+      
+    } catch (error) {
+      console.error('CartScreen: Error loading cart data:', error);
+      
+      // Check if it's an authentication error
+      if (error.message && (error.message.includes('401') || error.message.includes('Access token required') || error.message.includes('token'))) {
+        setError('Please login to view your cart');
+      } else {
+        setError('Failed to load cart data');
+      }
+      setCartItems([]);
+    } finally {
+      setIsLoading(false);
     }
-  }, [addedProduct]);
+  };
 
-  const [deliveryAddress, setDeliveryAddress] = useState({
-    type: 'Home',
-    address: 'Machavaram, Keymart, 533261',
-  });
+  // Get userId from storage
+  useEffect(() => {
+    const getUserId = async () => {
+      try {
+        const storedUserId = await apiService.getUserId();
+        if (storedUserId) {
+          setUserId(storedUserId);
+          console.log('CartScreen: User ID loaded:', storedUserId);
+        }
+      } catch (error) {
+        console.warn('CartScreen: Could not get user ID:', error);
+      }
+    };
+    
+    getUserId();
+  }, []);
+
+  useEffect(() => {
+    loadCartData();
+  }, []);
+
+  // Refresh cart when screen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      loadCartData();
+    }, [])
+  );
+
+  // Note: Cart items are now loaded from API, no need for local cart logic
+
+  // Dynamic delivery address based on location
+  const getDeliveryAddress = () => {
+    if (locationLoading) {
+      return {
+        type: 'Current Location',
+        address: 'Getting your location...',
+      };
+    }
+    
+    if (locationError || !address) {
+      return {
+        type: 'Current Location',
+        address: 'Location unavailable - Please enable location access',
+      };
+    }
+    
+    return {
+      type: 'Current Location',
+      address: address,
+    };
+  };
 
   const handleBackPress = () => {
     // Since CartScreen is the main screen of Cart tab, navigate to Home tab
@@ -112,13 +156,13 @@ const CartScreen = ({ navigation, route }) => {
   };
 
   const calculateSubtotal = () => {
-    return cartItems.reduce((total, item) => total + (item.price * item.count), 0);
+    return cartItems.reduce((total, item) => total + parseFloat(item.total_price || 0), 0);
   };
 
-  const deliveryFee = 30.00;
-  const discount = 50.00;
-  const subtotal = calculateSubtotal();
-  const total = subtotal + deliveryFee - discount;
+  const deliveryFee = cartSummary ? parseFloat(cartSummary.delivery_fee || 30) : 30.00;
+  const discount = 0; // No discount for now
+  const subtotal = cartSummary ? parseFloat(cartSummary.subtotal || 0) : calculateSubtotal();
+  const total = cartSummary ? parseFloat(cartSummary.total || 0) : (subtotal + deliveryFee - discount);
 
   const renderHeader = () => (
     <View style={[styles.header, { paddingTop: insets.top + ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 16) }]}>
@@ -137,60 +181,78 @@ const CartScreen = ({ navigation, route }) => {
 
 
   const renderCartItem = (item) => (
-    <View key={item.id} style={styles.cartItem}>
-      <Image source={{ uri: item.image }} style={styles.itemImage} />
+    <View key={item.cart_item_id} style={styles.cartItem}>
+      <Image source={{ uri: getProductImage(item) }} style={styles.itemImage} />
       
       <View style={styles.itemDetails}>
         <Text style={styles.itemName}>{item.name}</Text>
         <View style={styles.itemRating}>
           <Text style={styles.ratingIcon}>⭐</Text>
-          <Text style={styles.ratingText}>{item.rating}</Text>
-          <Text style={styles.itemQuantity}> {item.quantity}</Text>
+          <Text style={styles.ratingText}>4.5</Text>
+          <Text style={styles.itemQuantity}> {item.quantity || '1'}</Text>
         </View>
         
         <View style={styles.itemFooter}>
           <View style={styles.quantityControls}>
             <TouchableOpacity 
               style={styles.quantityButton}
-              onPress={() => updateQuantity(item.id, false)}
+              onPress={() => updateQuantity(item.cart_item_id, false)}
             >
-              <Text style={styles.quantityButtonText}>−</Text>
+              <Ionicons name="remove" size={16} color={Colors.primary} />
             </TouchableOpacity>
             
-            <Text style={styles.quantityText}>{item.count}</Text>
+            <Text style={styles.quantityText}>{item.quantity || 1}</Text>
             
             <TouchableOpacity 
               style={styles.quantityButton}
-              onPress={() => updateQuantity(item.id, true)}
+              onPress={() => updateQuantity(item.cart_item_id, true)}
             >
-              <Text style={styles.quantityButtonText}>+</Text>
+              <Ionicons name="add" size={16} color={Colors.primary} />
             </TouchableOpacity>
           </View>
           
-          <Text style={styles.itemPrice}>₹{(item.price * item.count).toFixed(2)}</Text>
+          <Text style={styles.itemPrice}>₹{parseFloat(item.total_price || 0).toFixed(2)}</Text>
         </View>
       </View>
     </View>
   );
 
-  const renderDeliveryAddress = () => (
-    <View style={styles.addressSection}>
-      <Text style={styles.sectionTitle}>Delivery Address</Text>
-      <View style={styles.addressCard}>
-        <View style={styles.addressContent}>
-          <Text style={styles.addressIcon}>📍</Text>
-          <View style={styles.addressDetails}>
-            <Text style={styles.addressType}>{deliveryAddress.type}</Text>
-            <Text style={styles.addressText}>{deliveryAddress.address}</Text>
-          </View>
+  const renderDeliveryAddress = () => {
+    const deliveryAddress = getDeliveryAddress();
+    
+    return (
+      <View style={styles.addressSection}>
+        <View style={styles.addressHeader}>
+          <Text style={styles.sectionTitle}>Delivery Address</Text>
+          <TouchableOpacity 
+            style={styles.refreshLocationButton}
+            onPress={refreshLocation}
+            disabled={locationLoading}
+          >
+            <Ionicons 
+              name="refresh-outline" 
+              size={16} 
+              color={Colors.primary}
+              style={locationLoading ? styles.refreshingIcon : null}
+            />
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity style={styles.changeButton}>
-          <Text style={styles.changeButtonText}>Change</Text>
-          <Text style={styles.changeIcon}>✏️</Text>
-        </TouchableOpacity>
+        <View style={styles.addressCard}>
+          <View style={styles.addressContent}>
+            <Ionicons name="location" size={20} color={Colors.primary} />
+            <View style={styles.addressDetails}>
+              <Text style={styles.addressType}>{deliveryAddress.type}</Text>
+              <Text style={styles.addressText}>{deliveryAddress.address}</Text>
+            </View>
+          </View>
+          <TouchableOpacity style={styles.changeButton}>
+            <Text style={styles.changeButtonText}>Change</Text>
+            <Ionicons name="chevron-forward" size={14} color={Colors.primary} />
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
 
   const renderOrderSummary = () => (
     <View style={styles.summarySection}>
@@ -230,6 +292,39 @@ const CartScreen = ({ navigation, route }) => {
     </View>
   );
 
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading cart...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={styles.errorContainer}>
+          <Ionicons name="cart-outline" size={80} color="#E0E0E0" />
+          <Text style={styles.errorText}>{error}</Text>
+          {error.includes('login') && (
+            <TouchableOpacity 
+              style={styles.loginButton}
+              onPress={() => navigation.navigate('Login')}
+            >
+              <Text style={styles.loginButtonText}>Login to Continue</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
@@ -246,17 +341,29 @@ const CartScreen = ({ navigation, route }) => {
       >
         {/* Cart Items */}
         <View style={styles.cartItemsContainer}>
-          {cartItems.map(renderCartItem)}
+          {cartItems.length > 0 ? (
+            cartItems.map(renderCartItem)
+          ) : (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>Your cart is empty</Text>
+              <TouchableOpacity 
+                style={styles.shopNowButton}
+                onPress={() => navigation.navigate('Home')}
+              >
+                <Text style={styles.shopNowText}>Shop Now</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
 
         {/* Delivery Address */}
-        {renderDeliveryAddress()}
+        {cartItems.length > 0 && renderDeliveryAddress()}
 
         {/* Order Summary */}
-        {renderOrderSummary()}
+        {cartItems.length > 0 && renderOrderSummary()}
 
         {/* Checkout Button */}
-        {renderCheckoutButton()}
+        {cartItems.length > 0 && renderCheckoutButton()}
       </ScrollView>
     </SafeAreaView>
   );
@@ -396,11 +503,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
     marginBottom: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
   },
+  addressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+  },
+  refreshLocationButton: {
+    padding: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+    backgroundColor: '#FFF5F5',
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+  },
+  refreshingIcon: {
+    transform: [{ rotate: '45deg' }],
+  },
   sectionTitle: {
     fontSize: ResponsiveUtils.getResponsiveFontSize(18, 20, 22, 24),
     fontWeight: 'bold',
     color: Colors.text,
-    marginBottom: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
   },
   addressCard: {
     backgroundColor: Colors.card,
@@ -419,9 +539,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    marginRight: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
   },
   addressIcon: {
-    fontSize: ResponsiveUtils.getResponsiveFontSize(20, 22, 24, 26),
     marginRight: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
   },
   addressDetails: {
@@ -452,7 +572,7 @@ const styles = StyleSheet.create({
     marginRight: ResponsiveUtils.getResponsiveSpacing(4, 6, 8, 10),
   },
   changeIcon: {
-    fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
+    // Icon styling handled by Ionicons component
   },
   summarySection: {
     backgroundColor: Colors.card,
@@ -527,6 +647,61 @@ const styles = StyleSheet.create({
     fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
     color: Colors.background,
     fontWeight: 'bold',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.textSecondary,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.error,
+    textAlign: 'center',
+    marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+  },
+  loginButton: {
+    backgroundColor: Colors.primary,
+    paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(24, 28, 32, 36),
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+    marginTop: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
+  },
+  loginButtonText: {
+    color: '#FFFFFF',
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(40, 50, 60, 70),
+  },
+  emptyText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(18, 20, 22, 24),
+    color: Colors.textSecondary,
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+  },
+  shopNowButton: {
+    backgroundColor: Colors.primary,
+    paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(24, 28, 32, 36),
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+  },
+  shopNowText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+    fontWeight: 'bold',
+    color: Colors.background,
   },
 });
 

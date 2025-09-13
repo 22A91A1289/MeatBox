@@ -11,24 +11,29 @@ import {
   Image,
   ScrollView,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import apiService from '../services/ApiService';
+import socketService from '../services/SocketService';
 
 const { width, height } = Dimensions.get('window');
 
-const CreateAccountScreen = ({ navigation, onLoginSuccess, route }) => {
+const CreateAccountScreen = ({ navigation, route }) => {
   const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [agreeToTerms, setAgreeToTerms] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const insets = useSafeAreaInsets();
 
   const isFromHomeScreen = route?.params?.fromHomeScreen || false;
 
-  const handleSignUp = () => {
-    if (!fullName || !phoneNumber || !password) {
+  const handleSignUp = async () => {
+    if (!fullName || !email || !phoneNumber || !password) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
@@ -38,12 +43,62 @@ const CreateAccountScreen = ({ navigation, onLoginSuccess, route }) => {
       return;
     }
 
-    if (isFromHomeScreen) {
-      navigation.goBack();
-    } else {
-      if (onLoginSuccess) {
-        onLoginSuccess();
+    if (password.length < 6) {
+      Alert.alert('Error', 'Password must be at least 6 characters long');
+      return;
+    }
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      Alert.alert('Error', 'Please enter a valid email address');
+      return;
+    }
+
+    // Phone number validation
+    const phoneRegex = /^[0-9]{10}$/;
+    if (!phoneRegex.test(phoneNumber)) {
+      Alert.alert('Error', 'Please enter a valid 10-digit phone number');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const userData = {
+        full_name: fullName,
+        email: email,
+        phone: phoneNumber,
+        password: password
+      };
+
+      const response = await apiService.register(userData);
+      
+      if (response.success) {
+        // Set user ID for socket connection
+        if (response.data.user && response.data.user.id) {
+          await socketService.setUserId(response.data.user.id.toString());
+          await socketService.connect();
+        }
+        
+        Alert.alert('Success', 'Account created successfully!', [
+          {
+            text: 'OK',
+            onPress: () => {
+              if (isFromHomeScreen) {
+                navigation.goBack();
+              }
+              // Navigation will be handled automatically by AuthContext
+              console.log('✅ Registration successful, user will be redirected to main app');
+            }
+          }
+        ]);
+      } else {
+        Alert.alert('Registration Failed', response.error || 'Failed to create account. Please try again.');
       }
+    } catch (error) {
+      Alert.alert('Registration Failed', apiService.handleError(error));
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -109,6 +164,23 @@ const CreateAccountScreen = ({ navigation, onLoginSuccess, route }) => {
               </View>
             </View>
 
+            {/* Email Input */}
+            <View style={styles.inputContainer}>
+              <View style={styles.inputWrapper}>
+                <Ionicons name="mail-outline" size={20} color="#9CA3AF" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Email Address"
+                  placeholderTextColor="#9CA3AF"
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
+            </View>
+
             {/* Phone Number Input */}
             <View style={styles.inputContainer}>
               <View style={styles.inputWrapper}>
@@ -158,8 +230,16 @@ const CreateAccountScreen = ({ navigation, onLoginSuccess, route }) => {
             </TouchableOpacity>
 
             {/* Sign Up Button */}
-            <TouchableOpacity style={styles.signUpButton} onPress={handleSignUp}>
-              <Text style={styles.signUpButtonText}>Sign up</Text>
+            <TouchableOpacity 
+              style={[styles.signUpButton, isLoading && styles.signUpButtonDisabled]} 
+              onPress={handleSignUp}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <ActivityIndicator color="#FFFFFF" size="small" />
+              ) : (
+                <Text style={styles.signUpButtonText}>Sign up</Text>
+              )}
             </TouchableOpacity>
 
             {/* Login Link */}
@@ -333,6 +413,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif',
+  },
+  signUpButtonDisabled: {
+    opacity: 0.6,
   },
   loginContainer: {
     flexDirection: 'row',

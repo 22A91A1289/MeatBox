@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -15,84 +15,52 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors } from '../constants/Colors';
 import ResponsiveUtils from '../utils/ResponsiveUtils';
 import SearchBar from '../components/SearchBar';
+import apiService from '../services/ApiService';
+import { getProductImage } from '../utils/imageUtils';
 
 const BestSellersScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [searchText, setSearchText] = useState('');
   const [sortBy, setSortBy] = useState('popular'); // popular, price_low, price_high, rating
+  const [bestSellers, setBestSellers] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Extended best sellers data
-  const bestSellers = [
-    {
-      id: 1,
-      name: 'Chicken breast',
-      image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400',
-      price: 230.00,
-      originalPrice: 255.00,
-      rating: 4.8,
-      quantity: '500g',
-      discount: '10% OFF',
-      category: 'Chicken',
-      soldCount: 1250
-    },
-    {
-      id: 2,
-      name: 'Mutton Cubes',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400',
-      price: 480.00,
-      rating: 4.7,
-      quantity: '500g',
-      discount: null,
-      category: 'Mutton',
-      soldCount: 890
-    },
-    {
-      id: 3,
-      name: 'Chicken Thighs',
-      image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400',
-      price: 280.00,
-      originalPrice: 320.00,
-      rating: 4.6,
-      quantity: '500g',
-      discount: '15% OFF',
-      category: 'Chicken',
-      soldCount: 756
-    },
-    {
-      id: 4,
-      name: 'Boiled Eggs',
-      image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400',
-      price: 50.00,
-      rating: 4.9,
-      quantity: '10 Eggs',
-      discount: null,
-      category: 'Eggs',
-      soldCount: 2100
-    },
-    {
-      id: 5,
-      name: 'Mutton Biryani Cut',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400',
-      price: 520.00,
-      rating: 4.8,
-      quantity: '500g',
-      discount: null,
-      category: 'Mutton',
-      soldCount: 645
-    },
-    {
-      id: 6,
-      name: 'Country Eggs',
-      image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400',
-      price: 80.00,
-      originalPrice: 90.00,
-      rating: 4.7,
-      quantity: '12 Eggs',
-      discount: '10% OFF',
-      category: 'Eggs',
-      soldCount: 1450
-    }
-  ];
+  // Load best sellers from API
+  useEffect(() => {
+    const loadBestSellers = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        console.log('BestSellersScreen: Loading best sellers from API...');
+        
+        // Initialize API service
+        await apiService.init();
+        
+        const response = await apiService.getBestSellers();
+        
+        if (response.success && Array.isArray(response.data)) {
+          setBestSellers(response.data || []);
+          console.log('BestSellersScreen: Best sellers loaded:', response.data?.length || 0);
+        } else {
+          console.warn('BestSellersScreen: Failed to load best sellers');
+          console.log('BestSellersScreen: Response:', response);
+          setBestSellers([]);
+        }
+        
+      } catch (error) {
+        console.error('BestSellersScreen: Error loading best sellers:', error);
+        setError('Failed to load best sellers');
+        setBestSellers([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadBestSellers();
+  }, []);
+
 
   const sortOptions = [
     { id: 'popular', name: 'Most Popular', icon: 'trending-up' },
@@ -108,13 +76,13 @@ const BestSellersScreen = ({ navigation }) => {
 
     switch(sortBy) {
       case 'popular':
-        return filtered.sort((a, b) => b.soldCount - a.soldCount);
+        return filtered.sort((a, b) => (parseInt(b.sold_count) || 0) - (parseInt(a.sold_count) || 0));
       case 'rating':
-        return filtered.sort((a, b) => b.rating - a.rating);
+        return filtered.sort((a, b) => parseFloat(b.rating || 0) - parseFloat(a.rating || 0));
       case 'price_low':
-        return filtered.sort((a, b) => a.price - b.price);
+        return filtered.sort((a, b) => parseFloat(a.price || 0) - parseFloat(b.price || 0));
       case 'price_high':
-        return filtered.sort((a, b) => b.price - a.price);
+        return filtered.sort((a, b) => parseFloat(b.price || 0) - parseFloat(a.price || 0));
       default:
         return filtered;
     }
@@ -186,43 +154,67 @@ const BestSellersScreen = ({ navigation }) => {
           style={[styles.productCard, index % 2 === 1 && styles.productCardRight]}
           onPress={() => handleProductPress(product)}
         >
-          <View style={styles.productImageContainer}>
-            {product.discount && (
-              <View style={styles.discountBadge}>
-                <Text style={styles.discountText}>{product.discount}</Text>
-              </View>
-            )}
-            <View style={styles.bestSellerBadge}>
-              <Ionicons name="star" size={12} color="#FFD700" />
-              <Text style={styles.bestSellerText}>Best Seller</Text>
-            </View>
-            <Image source={{ uri: product.image }} style={styles.productImage} />
-            <TouchableOpacity 
-              style={styles.addToCartButton}
-              onPress={() => navigation.navigate('ProductDetail', { product })}
-            >
-              <Ionicons name="add" size={18} color={Colors.background} />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.productInfo}>
-            <Text style={styles.productName}>{product.name}</Text>
-            <View style={styles.productRating}>
-              <Ionicons name="star" size={14} color="#FFD700" />
-              <Text style={styles.ratingText}>{product.rating}</Text>
-              <Text style={styles.productQuantity}>• {product.quantity}</Text>
-            </View>
-            <View style={styles.priceContainer}>
-              <Text style={styles.productPrice}>₹{product.price.toFixed(2)}</Text>
-              {product.originalPrice && (
-                <Text style={styles.originalPrice}>₹{product.originalPrice.toFixed(2)}</Text>
+            <View style={styles.productImageContainer}>
+              {(product.calculated_discount || product.discount_percentage) && (product.calculated_discount || product.discount_percentage) > 0 && (
+                <View style={styles.discountBadge}>
+                  <Text style={styles.discountText}>{product.calculated_discount || product.discount_percentage}% OFF</Text>
+                </View>
               )}
+              <View style={styles.bestSellerBadge}>
+                <Ionicons name="star" size={12} color="#FFD700" />
+                <Text style={styles.bestSellerText}>Best Seller</Text>
+              </View>
+              <Image source={{ uri: getProductImage(product) }} style={styles.productImage} />
+              <TouchableOpacity 
+                style={styles.addToCartButton}
+                onPress={() => navigation.navigate('ProductDetail', { product })}
+              >
+                <Ionicons name="add" size={18} color={Colors.background} />
+              </TouchableOpacity>
             </View>
-            <Text style={styles.soldCount}>{product.soldCount}+ sold</Text>
-          </View>
+            <View style={styles.productInfo}>
+              <Text style={styles.productName}>{product.name}</Text>
+              <View style={styles.productRating}>
+                <Ionicons name="star" size={14} color="#FFD700" />
+                <Text style={styles.ratingText}>{product.rating}</Text>
+                <Text style={styles.productQuantity}>• {product.quantity}</Text>
+              </View>
+              <View style={styles.priceContainer}>
+                <Text style={styles.productPrice}>₹{parseFloat(product.price || 0).toFixed(2)}</Text>
+                {product.original_price && product.original_price !== null && (
+                  <Text style={styles.originalPrice}>₹{parseFloat(product.original_price || 0).toFixed(2)}</Text>
+                )}
+              </View>
+              <Text style={styles.soldCount}>{product.sold_count || 0}+ sold</Text>
+            </View>
         </TouchableOpacity>
       ))}
     </View>
   );
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading best sellers...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -435,6 +427,25 @@ const styles = StyleSheet.create({
     fontSize: ResponsiveUtils.getResponsiveFontSize(11, 12, 13, 14),
     color: Colors.textSecondary,
     fontStyle: 'italic',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.textSecondary,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.error,
+    textAlign: 'center',
   },
 });
 

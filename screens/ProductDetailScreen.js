@@ -14,11 +14,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../constants/Colors';
 import ResponsiveUtils from '../utils/ResponsiveUtils';
 import SearchBar from '../components/SearchBar';
+import apiService from '../services/ApiService';
+import { getProductImages } from '../utils/imageUtils';
 
 const ProductDetailScreen = ({ navigation, route }) => {
   const [searchText, setSearchText] = useState('');
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
   const insets = useSafeAreaInsets();
   
   // Get product data from route params
@@ -44,11 +47,7 @@ const ProductDetailScreen = ({ navigation, route }) => {
     );
   }
 
-  const productImages = [
-    product.image,
-    product.image,
-    product.image,
-  ];
+  const productImages = getProductImages(product);
 
   const handleBackPress = () => {
     navigation.goBack();
@@ -61,18 +60,49 @@ const ProductDetailScreen = ({ navigation, route }) => {
     }
   };
 
-  const handleAddToCart = () => {
-    // Create cart item with selected quantity
-    const cartItem = {
-      ...product,
-      id: Date.now(), // Generate unique ID
-      quantity: selectedQuantity,
-      unit: product.quantity, // Store the unit (1000gm, 500g, etc.)
-      price: product.price, // Price per unit
-    };
-
-    // Navigate directly to Cart tab and pass the cart item
-    navigation.navigate('Cart', { addedProduct: cartItem });
+  const handleAddToCart = async () => {
+    if (isAddingToCart) return;
+    
+    try {
+      setIsAddingToCart(true);
+      
+      console.log('ProductDetailScreen: Adding to cart...', {
+        productId: product.id,
+        quantity: selectedQuantity
+      });
+      
+      // Initialize API service
+      await apiService.init();
+      
+      // Add item to cart via API
+      const response = await apiService.addToCart(product.id, selectedQuantity);
+      
+      if (response.success) {
+        console.log('ProductDetailScreen: Item added to cart successfully');
+        
+        // Show success message
+        alert(`${product.name} added to cart!`);
+        
+        // Navigate to Cart screen
+        navigation.navigate('Cart');
+      } else {
+        console.error('ProductDetailScreen: Failed to add to cart:', response.error);
+        
+        // Check if it's an authentication error
+        if (response.error && response.error.includes('token')) {
+          alert('Please login to add items to cart.');
+          navigation.navigate('Login');
+        } else {
+          alert('Failed to add item to cart. Please try again.');
+        }
+      }
+      
+    } catch (error) {
+      console.error('ProductDetailScreen: Add to cart error:', error);
+      alert('Error adding item to cart. Please check your connection and try again.');
+    } finally {
+      setIsAddingToCart(false);
+    }
   };
 
   // ... (rest of your existing ProductDetailScreen render methods)
@@ -151,17 +181,17 @@ const ProductDetailScreen = ({ navigation, route }) => {
 
           {/* Price */}
           <View style={styles.priceContainer}>
-            <Text style={styles.priceText}>₹{product.price.toFixed(2)}</Text>
+            <Text style={styles.priceText}>₹{parseFloat(product.price || 0).toFixed(2)}</Text>
           </View>
 
           {/* Description */}
           <View style={styles.descriptionContainer}>
             <Text style={styles.descriptionText}>
-              {product.category === 'Chicken' 
+              {(product.category_name || product.category) === 'Chicken' 
                 ? `${product.name} is a premium quality, farm-raised meat that's perfect for various cooking methods. Fresh, tender, and packed with protein, this ${product.quantity} pack ensures you get the best quality for your meals.`
-                : product.category === 'Mutton'
+                : (product.category_name || product.category) === 'Mutton'
                 ? `${product.name} is a flavorful, tender cut of meat that's ideal for traditional Indian dishes like biryani, curry, and kebabs. This ${product.quantity} pack offers excellent value and quality.`
-                : product.category === 'Eggs'
+                : (product.category_name || product.category) === 'Eggs'
                 ? `${product.name} are fresh, farm-collected eggs that are perfect for breakfast, baking, or any recipe. Packed with essential nutrients, this ${product.quantity} pack ensures freshness and quality.`
                 : `${product.name} is a high-quality product that offers excellent taste and nutrition. This ${product.quantity} pack is perfect for your daily cooking needs.`
               }
@@ -197,8 +227,17 @@ const ProductDetailScreen = ({ navigation, route }) => {
 
         {/* Add to Cart Button */}
         <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.addToCartButton} onPress={handleAddToCart}>
-            <Text style={styles.addToCartText}>Add To Cart ({selectedQuantity})</Text>
+          <TouchableOpacity 
+            style={[
+              styles.addToCartButton,
+              isAddingToCart && styles.addToCartButtonDisabled
+            ]} 
+            onPress={handleAddToCart}
+            disabled={isAddingToCart}
+          >
+            <Text style={styles.addToCartText}>
+              {isAddingToCart ? 'Adding...' : `Add To Cart (${selectedQuantity})`}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -386,6 +425,10 @@ const styles = StyleSheet.create({
     fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
     fontWeight: 'bold',
     color: Colors.background,
+  },
+  addToCartButtonDisabled: {
+    backgroundColor: Colors.textSecondary,
+    opacity: 0.6,
   },
   quantityContainer: {
     flexDirection: 'row',

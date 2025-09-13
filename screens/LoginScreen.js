@@ -18,46 +18,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-// Mock authentication service for local development
-const mockAuthService = {
-  login: async (credentials) => {
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Accept any non-empty credentials for demo purposes
-    if (credentials.email && credentials.password && credentials.password.length >= 3) {
-      return {
-        success: true,
-        data: {
-          token: 'mock_token_123',
-          user: {
-            id: 1,
-            name: credentials.email.split('@')[0] || 'Demo User',
-            email: credentials.email
-          }
-        }
-      };
-    } else if (credentials.phone && credentials.password && credentials.password.length >= 3) {
-      return {
-        success: true,
-        data: {
-          token: 'mock_token_123',
-          user: {
-            id: 1,
-            name: 'Demo User',
-            phone: credentials.phone
-          }
-        }
-      };
-    } else {
-      throw new Error('Please enter valid credentials (email/phone and password with at least 3 characters)');
-    }
-  }
-};
+import { useAuth } from '../contexts/AuthContext';
+import apiService from '../services/ApiService';
+import socketService from '../services/SocketService';
 
 const { width, height } = Dimensions.get('window');
 
-const LoginScreen = ({ navigation, onLoginSuccess, route }) => {
+const LoginScreen = ({ navigation, route }) => {
+  const { login, isLoading } = useAuth();
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -75,7 +43,6 @@ const LoginScreen = ({ navigation, onLoginSuccess, route }) => {
   const [reenterPassword, setReenterPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showReenterPassword, setShowReenterPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   
   // Animation for bottom sheets
   const slideAnim = useRef(new Animated.Value(height)).current;
@@ -144,7 +111,6 @@ const LoginScreen = ({ navigation, onLoginSuccess, route }) => {
       return;
     }
 
-    setIsLoading(true);
     try {
       // Determine if input is email or phone
       const isEmail = emailOrPhone.includes('@');
@@ -152,26 +118,22 @@ const LoginScreen = ({ navigation, onLoginSuccess, route }) => {
         ? { email: emailOrPhone, password }
         : { phone: emailOrPhone, password };
 
-      const response = await mockAuthService.login(credentials);
+      const response = await login(credentials);
       
       if (response.success) {
-        Alert.alert('Success', 'Login successful!', [
-          {
-            text: 'OK',
-            onPress: () => {
-              if (onLoginSuccess) {
-                onLoginSuccess();
-              } else {
-                navigation.navigate('Home');
-              }
-            }
-          }
-        ]);
+        // Set user ID for socket connection
+        if (response.data.user && response.data.user.id) {
+          await socketService.setUserId(response.data.user.id.toString());
+          await socketService.connect();
+        }
+        
+        // Navigation will be handled automatically by AuthContext
+        console.log('✅ Login successful, user will be redirected to main app');
+      } else {
+        Alert.alert('Login Failed', response.error || 'Invalid credentials. Please try again.');
       }
     } catch (error) {
-      Alert.alert('Login Failed', error.message || 'Invalid credentials. Please try again.');
-    } finally {
-      setIsLoading(false);
+      Alert.alert('Login Failed', error.message || 'Login failed. Please try again.');
     }
   };
 
@@ -196,7 +158,7 @@ const LoginScreen = ({ navigation, onLoginSuccess, route }) => {
     setShowForgotPasswordModal(true);
   };
 
-  const handleForgotPasswordContinue = () => {
+  const handleForgotPasswordContinue = async () => {
     if (!forgotPasswordEmail) {
       Alert.alert('Error', 'Please enter your email address');
       return;
@@ -209,9 +171,23 @@ const LoginScreen = ({ navigation, onLoginSuccess, route }) => {
       return;
     }
 
-    // Close forgot password modal and show OTP modal
-    setShowForgotPasswordModal(false);
-    setShowOTPModal(true);
+    setIsLoading(true);
+    try {
+      const response = await apiService.sendPasswordResetOTP(forgotPasswordEmail);
+      
+      if (response.success) {
+        // Close forgot password modal and show OTP modal
+        setShowForgotPasswordModal(false);
+        setShowOTPModal(true);
+        Alert.alert('Success', 'OTP sent to your email address');
+      } else {
+        Alert.alert('Error', response.error || 'Failed to send OTP. Please try again.');
+      }
+    } catch (error) {
+      Alert.alert('Error', apiService.handleError(error));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const closeForgotPasswordModal = () => {
@@ -264,7 +240,7 @@ const LoginScreen = ({ navigation, onLoginSuccess, route }) => {
     setShowResetPasswordModal(true);
   };
 
-  const handleResetPasswordContinue = () => {
+  const handleResetPasswordContinue = async () => {
     if (!newPassword || !reenterPassword) {
       Alert.alert('Error', 'Please fill in all password fields');
       return;
@@ -280,21 +256,39 @@ const LoginScreen = ({ navigation, onLoginSuccess, route }) => {
       return;
     }
 
-    // Reset password successful
-    closeResetPasswordModal();
-    setForgotPasswordEmail('');
-    setOtp(['', '', '', '']);
-    
-    Alert.alert(
-      'Success',
-      'Your password has been reset successfully! You can now login with your new password.',
-      [
-        {
-          text: 'OK',
-          onPress: () => console.log('Password reset completed'),
-        },
-      ]
-    );
+    setIsLoading(true);
+    try {
+      const otpString = otp.join('');
+      const response = await apiService.verifyOTPAndResetPassword({
+        email: forgotPasswordEmail,
+        otp: otpString,
+        newPassword: newPassword
+      });
+      
+      if (response.success) {
+        // Reset password successful
+        closeResetPasswordModal();
+        setForgotPasswordEmail('');
+        setOtp(['', '', '', '']);
+        
+        Alert.alert(
+          'Success',
+          'Your password has been reset successfully! You can now login with your new password.',
+          [
+            {
+              text: 'OK',
+              onPress: () => console.log('Password reset completed'),
+            },
+          ]
+        );
+      } else {
+        Alert.alert('Error', response.error || 'Failed to reset password. Please try again.');
+      }
+    } catch (error) {
+      Alert.alert('Error', apiService.handleError(error));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleBackdropPress = () => {

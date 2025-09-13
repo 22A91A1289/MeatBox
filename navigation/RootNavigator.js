@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import { NavigationContainer } from '@react-navigation/native';
+import { useAuth } from '../contexts/AuthContext';
 
 import SplashScreen from '../screens/SplashScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
@@ -16,8 +17,8 @@ import AppNavigator from './AppNavigator';
 const Stack = createStackNavigator();
 
 const RootNavigator = () => {
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // Monitor authentication state changes
   useEffect(() => {
@@ -30,28 +31,10 @@ const RootNavigator = () => {
     setIsLoading(false);
   };
 
-  const handleLoginSuccess = () => {
-    console.log('=== LOGIN SUCCESS DEBUG ===');
-    console.log('Before: isAuthenticated =', isAuthenticated);
-    
-    // Force state update
-    setIsAuthenticated((prevState) => {
-      console.log('Setting isAuthenticated from', prevState, 'to true');
-      return true;
-    });
-    
-    console.log('After: set isAuthenticated to true');
-    
-    // Add a small delay to ensure state update
-    setTimeout(() => {
-      console.log('Delayed check - isAuthenticated:', isAuthenticated);
-    }, 100);
-  };
-
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {isLoading ? (
+        {isLoading || authLoading ? (
           <Stack.Screen name="Splash">
             {(props) => (
               <SplashScreen {...props} onAnimationComplete={handleSplashComplete} />
@@ -73,12 +56,12 @@ const RootNavigator = () => {
                 </Stack.Screen>
                 <Stack.Screen name="Login">
                   {(props) => (
-                    <LoginScreen {...props} onLoginSuccess={handleLoginSuccess} />
+                    <LoginScreen {...props} />
                   )}
                 </Stack.Screen>
                 <Stack.Screen name="CreateAccount">
                   {(props) => (
-                    <CreateAccountScreen {...props} onLoginSuccess={handleLoginSuccess} />
+                    <CreateAccountScreen {...props} />
                   )}
                 </Stack.Screen>
                 <Stack.Screen name="ForgotPassword">

@@ -1,5 +1,6 @@
 // screens/MyOrdersScreen.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -14,78 +15,88 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Colors } from '../constants/Colors';
 import ResponsiveUtils from '../utils/ResponsiveUtils';
+import apiService from '../services/ApiService';
 
 const MyOrdersScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [selectedTab, setSelectedTab] = useState('all');
+  const [orders, setOrders] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const orderTabs = [
-    { id: 'all', name: 'All', count: 5 },
-    { id: 'ongoing', name: 'Ongoing', count: 2 },
-    { id: 'delivered', name: 'Delivered', count: 3 },
+    { id: 'all', name: 'All', count: orders.length },
+    { id: 'ongoing', name: 'Ongoing', count: orders.filter(o => o.status === 'ongoing' || o.status === 'processing').length },
+    { id: 'delivered', name: 'Delivered', count: orders.filter(o => o.status === 'delivered').length },
   ];
 
-  const orders = [
-    {
-      id: '#MB0001',
-      date: 'May 26, 2025',
-      status: 'delivered',
-      statusText: 'Delivered',
-      items: [
-        { name: 'Chicken Fresh meat', quantity: '500g', image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400' },
-        { name: 'Mutton Fresh meat', quantity: '500g', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400' },
-        { name: 'Boiled Eggs', quantity: '10 Eggs', image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400' }
-      ],
-      total: 760.00,
-      deliveredAt: 'Today, 11:30 AM'
-    },
-    {
-      id: '#MB0002',
-      date: 'May 25, 2025',
-      status: 'ongoing',
-      statusText: 'Out for Delivery',
-      items: [
-        { name: 'Chicken breast', quantity: '500g', image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400' },
-        { name: 'Boiled Eggs', quantity: '10 Eggs', image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400' }
-      ],
-      total: 280.00,
-      expectedAt: 'Today, 6:30 PM'
-    },
-    {
-      id: '#MB0003',
-      date: 'May 24, 2025',
-      status: 'delivered',
-      statusText: 'Delivered',
-      items: [
-        { name: 'Mutton Fresh meat', quantity: '1000g', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400' }
-      ],
-      total: 530.00,
-      deliveredAt: 'Yesterday, 2:15 PM'
-    },
-    {
-      id: '#MB0004',
-      date: 'May 23, 2025',
-      status: 'ongoing',
-      statusText: 'Being Prepared',
-      items: [
-        { name: 'Chicken Fresh meat', quantity: '500g', image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400' },
-        { name: 'Chicken breast', quantity: '500g', image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400' }
-      ],
-      total: 460.00,
-      expectedAt: 'Tomorrow, 11:00 AM'
-    },
-    {
-      id: '#MB0005',
-      date: 'May 22, 2025',
-      status: 'delivered',
-      statusText: 'Delivered',
-      items: [
-        { name: 'Boiled Eggs', quantity: '20 Eggs', image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400' }
-      ],
-      total: 100.00,
-      deliveredAt: '2 days ago, 10:45 AM'
+  // Load orders from API and local storage
+  const loadOrders = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      console.log('MyOrdersScreen: Loading orders...');
+      
+      let apiOrders = [];
+      let localOrders = [];
+      
+      // Try to load from API
+      try {
+        await apiService.init();
+        const response = await apiService.getUserOrders();
+        
+        if (response.success && Array.isArray(response.data)) {
+          apiOrders = response.data || [];
+          console.log('MyOrdersScreen: API orders loaded:', apiOrders.length, 'orders');
+        }
+      } catch (apiError) {
+        console.warn('MyOrdersScreen: API orders failed, using local storage only:', apiError);
+      }
+      
+      // Load from local storage
+      try {
+        const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+        const localOrdersData = await AsyncStorage.getItem('localOrders');
+        if (localOrdersData) {
+          localOrders = JSON.parse(localOrdersData);
+          console.log('MyOrdersScreen: Local orders loaded:', localOrders.length, 'orders');
+        }
+      } catch (localError) {
+        console.warn('MyOrdersScreen: Local storage error:', localError);
+      }
+      
+      // Combine orders (local orders first, then API orders)
+      const allOrders = [...localOrders, ...apiOrders];
+      
+      // Remove duplicates based on order ID
+      const uniqueOrders = allOrders.filter((order, index, self) => 
+        index === self.findIndex(o => o.id === order.id || o.order_number === order.order_number)
+      );
+      
+      setOrders(uniqueOrders);
+      console.log('MyOrdersScreen: Total orders loaded:', uniqueOrders.length, 'orders');
+      
+    } catch (error) {
+      console.error('MyOrdersScreen: Error loading orders:', error);
+      setError('Failed to load orders');
+      setOrders([]);
+    } finally {
+      setIsLoading(false);
     }
-  ];
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  // Refresh orders when screen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      console.log('MyOrdersScreen: Refreshing orders on focus...');
+      loadOrders();
+    }, [])
+  );
 
   const filteredOrders = orders.filter(order => {
     if (selectedTab === 'all') return true;
@@ -96,7 +107,17 @@ const MyOrdersScreen = ({ navigation }) => {
     // Navigate to Order Status screen
     navigation.navigate('OrderStatus', {
       orderId: order.id,
-      orderDate: order.date
+      order: order, // Pass the full order object
+      orderDate: new Date(order.created_at).toLocaleDateString()
+    });
+  };
+
+  const handleTrackOrder = (order) => {
+    // Navigate to Order Status screen for tracking
+    navigation.navigate('OrderStatus', {
+      orderId: order.id,
+      order: order, // Pass the full order object
+      orderDate: new Date(order.created_at).toLocaleDateString()
     });
   };
 
@@ -112,8 +133,11 @@ const MyOrdersScreen = ({ navigation }) => {
         <Ionicons name="chevron-back" size={ResponsiveUtils.getResponsiveFontSize(20, 22, 24, 26)} color={Colors.primary} />
       </TouchableOpacity>
       <Text style={styles.headerTitle}>My Orders</Text>
-      <TouchableOpacity style={styles.searchButton}>
-        <Ionicons name="search" size={ResponsiveUtils.getResponsiveFontSize(20, 22, 24, 26)} color={Colors.text} />
+      <TouchableOpacity 
+        style={styles.refreshButton}
+        onPress={loadOrders}
+      >
+        <Ionicons name="refresh-outline" size={ResponsiveUtils.getResponsiveFontSize(20, 22, 24, 26)} color={Colors.primary} />
       </TouchableOpacity>
     </View>
   );
@@ -168,8 +192,8 @@ const MyOrdersScreen = ({ navigation }) => {
       {/* Order Header */}
       <View style={styles.orderHeader}>
         <View style={styles.orderHeaderLeft}>
-          <Text style={styles.orderId}>{order.id}</Text>
-          <Text style={styles.orderDate}>{order.date}</Text>
+          <Text style={styles.orderId}>{order.order_number || order.id}</Text>
+          <Text style={styles.orderDate}>{new Date(order.created_at).toLocaleDateString()}</Text>
         </View>
         <View style={[
           styles.statusBadge,
@@ -179,7 +203,7 @@ const MyOrdersScreen = ({ navigation }) => {
             styles.statusText,
             order.status === 'delivered' ? styles.deliveredText : styles.ongoingText
           ]}>
-            {order.statusText}
+            {order.status?.charAt(0).toUpperCase() + order.status?.slice(1) || 'Pending'}
           </Text>
         </View>
       </View>
@@ -191,11 +215,11 @@ const MyOrdersScreen = ({ navigation }) => {
           showsHorizontalScrollIndicator={false}
           style={styles.itemsScroll}
         >
-          {order.items.map((item, index) => (
+          {order.items && order.items.map((item, index) => (
             <View key={index} style={styles.orderItem}>
-              <Image source={{ uri: item.image }} style={styles.itemImage} />
-              <Text style={styles.itemName} numberOfLines={2}>{item.name}</Text>
-              <Text style={styles.itemQuantity}>{item.quantity}</Text>
+              <Image source={{ uri: 'https://via.placeholder.com/200x200?text=No+Image' }} style={styles.itemImage} />
+              <Text style={styles.itemName} numberOfLines={2}>{item.product_name || item.name}</Text>
+              <Text style={styles.itemQuantity}>Qty: {item.quantity}</Text>
             </View>
           ))}
         </ScrollView>
@@ -205,14 +229,14 @@ const MyOrdersScreen = ({ navigation }) => {
       <View style={styles.orderFooter}>
         <View style={styles.orderTotal}>
           <Text style={styles.totalLabel}>Total: </Text>
-          <Text style={styles.totalAmount}>₹{order.total.toFixed(2)}</Text>
+          <Text style={styles.totalAmount}>₹{parseFloat(order.total_amount || 0).toFixed(2)}</Text>
         </View>
         
         <View style={styles.orderActions}>
           {order.status === 'delivered' ? (
             <>
               <Text style={styles.deliveryTime}>
-                <Ionicons name="checkmark-circle" size={14} color="#4CAF50" /> {order.deliveredAt}
+                <Ionicons name="checkmark-circle" size={14} color="#4CAF50" /> Delivered
               </Text>
               <TouchableOpacity 
                 style={styles.reorderButton}
@@ -226,7 +250,10 @@ const MyOrdersScreen = ({ navigation }) => {
               <Text style={styles.expectedTime}>
                 <Ionicons name="time" size={14} color="#FF9800" /> Expected: {order.expectedAt}
               </Text>
-              <TouchableOpacity style={styles.trackButton}>
+              <TouchableOpacity 
+                style={styles.trackButton}
+                onPress={() => handleTrackOrder(order)}
+              >
                 <Text style={styles.trackText}>Track Order</Text>
               </TouchableOpacity>
             </>
@@ -254,6 +281,30 @@ const MyOrdersScreen = ({ navigation }) => {
       </TouchableOpacity>
     </View>
   );
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading orders...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -313,10 +364,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: Colors.text,
   },
-  searchButton: {
+  refreshButton: {
     width: ResponsiveUtils.getResponsiveSize(40, 44, 48, 52),
     height: ResponsiveUtils.getResponsiveSize(40, 44, 48, 52),
-    backgroundColor: '#F8F8F8',
+    backgroundColor: '#FFF5F5',
     borderRadius: ResponsiveUtils.getResponsiveSpacing(10, 12, 14, 16),
     alignItems: 'center',
     justifyContent: 'center',
@@ -547,6 +598,25 @@ const styles = StyleSheet.create({
     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
     fontWeight: '600',
     color: Colors.background,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.textSecondary,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.error,
+    textAlign: 'center',
   },
 });
 

@@ -17,6 +17,8 @@ import { Colors } from '../constants/Colors';
 import ResponsiveUtils from '../utils/ResponsiveUtils';
 import SearchBar from '../components/SearchBar';
 import { categories as dummyCategories } from '../constants/DummyData';
+import apiService from '../services/ApiService';
+import { getProductImage } from '../utils/imageUtils';
 
 // Add error boundary for ResponsiveUtils
 const safeResponsiveUtils = {
@@ -57,89 +59,76 @@ const safeResponsiveUtils = {
 const CategoryScreen = ({ navigation, route }) => {
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(route?.params?.selectedCategory || 'All');
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const insets = useSafeAreaInsets();
 
-  // Use categories from DummyData for consistency
-  const categories = dummyCategories.map((cat, index) => ({
-    ...cat,
-    iconName: ['local-dining', 'restaurant', 'egg-alt'][index] || 'category',
-    color: cat.color
-  }));
+  // Load data from API
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        console.log('CategoryScreen: Loading data from API...');
+        
+        // Initialize API service
+        await apiService.init();
+        
+        // Load categories and products in parallel
+        const [categoriesResponse, productsResponse] = await Promise.all([
+          apiService.getCategories(),
+          apiService.getProducts()
+        ]);
+        
+        if (categoriesResponse.success && Array.isArray(categoriesResponse.data)) {
+          const formattedCategories = categoriesResponse.data.map((cat, index) => ({
+            ...cat,
+            iconName: ['local-dining', 'restaurant', 'egg-alt', 'fish'][index] || 'category',
+            color: cat.color
+          }));
+          setCategories(formattedCategories);
+          console.log('CategoryScreen: Categories loaded:', formattedCategories.length);
+        } else {
+          console.warn('CategoryScreen: Failed to load categories, using dummy data');
+          console.log('CategoryScreen: Categories response:', categoriesResponse);
+          setCategories(dummyCategories.map((cat, index) => ({
+            ...cat,
+            iconName: ['local-dining', 'restaurant', 'egg-alt'][index] || 'category',
+            color: cat.color
+          })));
+        }
+        
+        if (productsResponse.success) {
+          setProducts(productsResponse.data || []);
+          console.log('CategoryScreen: Products loaded:', productsResponse.data?.length || 0);
+        } else {
+          console.warn('CategoryScreen: Failed to load products, using empty array');
+          setProducts([]);
+        }
+        
+        console.log('CategoryScreen: Data loaded successfully');
+        
+      } catch (error) {
+        console.error('CategoryScreen: Error loading data:', error);
+        setError('Failed to load data');
+        
+        // Fallback to dummy data
+        setCategories(dummyCategories.map((cat, index) => ({
+          ...cat,
+          iconName: ['local-dining', 'restaurant', 'egg-alt'][index] || 'category',
+          color: cat.color
+        })));
+        setProducts([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const products = [
-    {
-      id: 1,
-      name: 'Chicken breast',
-      image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400',
-      price: 230.00,
-      rating: 4.8,
-      quantity: '500g',
-      category: 'Chicken',
-    },
-    {
-      id: 2,
-      name: 'Chicken Thighs',
-      image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400',
-      price: 280.00,
-      rating: 4.7,
-      quantity: '500g',
-      category: 'Chicken',
-    },
-    {
-      id: 3,
-      name: 'Chicken leg pieces',
-      image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400',
-      price: 250.00,
-      rating: 4.6,
-      quantity: '500g',
-      category: 'Chicken',
-    },
-    {
-      id: 4,
-      name: 'Chicken Fresh meat',
-      image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400',
-      price: 200.00,
-      rating: 4.9,
-      quantity: '500g',
-      category: 'Chicken',
-    },
-    {
-      id: 5,
-      name: 'Mutton Cubes',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400',
-      price: 480.00,
-      rating: 4.8,
-      quantity: '500g',
-      category: 'Mutton',
-    },
-    {
-      id: 6,
-      name: 'Mutton Biryani Cut',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400',
-      price: 520.00,
-      rating: 4.7,
-      quantity: '500g',
-      category: 'Mutton',
-    },
-    {
-      id: 7,
-      name: 'Boiled Eggs',
-      image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400',
-      price: 50.00,
-      rating: 4.8,
-      quantity: '10 Eggs',
-      category: 'Eggs',
-    },
-    {
-      id: 8,
-      name: 'Country Eggs',
-      image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400',
-      price: 80.00,
-      rating: 4.9,
-      quantity: '12 Eggs',
-      category: 'Eggs',
-    },
-  ];
+    loadData();
+  }, []);
 
   // Update category when route params change
   useEffect(() => {
@@ -152,7 +141,7 @@ const CategoryScreen = ({ navigation, route }) => {
 
   // Filter products based on selected category and search text
   const filteredProducts = products.filter(product => {
-    const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
+    const matchesCategory = selectedCategory === 'All' || product.category_name === selectedCategory;
     const matchesSearch = product.name.toLowerCase().includes(searchText.toLowerCase());
     return matchesCategory && matchesSearch;
   });
@@ -302,7 +291,7 @@ const CategoryScreen = ({ navigation, route }) => {
             style={categoryStyles.productCard}
             onPress={() => handleProductPress(product)}
           >
-            <Image source={{ uri: product.image }} style={categoryStyles.productImage} />
+            <Image source={{ uri: getProductImage(product) }} style={categoryStyles.productImage} />
             <View style={categoryStyles.productInfo}>
               <Text style={categoryStyles.productName}>{product.name}</Text>
               <View style={categoryStyles.productRating}>
@@ -314,7 +303,7 @@ const CategoryScreen = ({ navigation, route }) => {
                   • {product.quantity}
                 </Text>
               </View>
-              <Text style={categoryStyles.productPrice}>₹{product.price.toFixed(2)}</Text>
+              <Text style={categoryStyles.productPrice}>₹{parseFloat(product.price || 0).toFixed(2)}</Text>
             </View>
             <TouchableOpacity 
               style={categoryStyles.addToCartButton}
@@ -330,6 +319,30 @@ const CategoryScreen = ({ navigation, route }) => {
       </View>
     );
   };
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={[categoryStyles.container, { paddingTop: insets.top }]}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={categoryStyles.loadingContainer}>
+          <Text style={categoryStyles.loadingText}>Loading products...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={[categoryStyles.container, { paddingTop: insets.top }]}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={categoryStyles.errorContainer}>
+          <Text style={categoryStyles.errorText}>{error}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={[categoryStyles.container, { paddingTop: insets.top }]}>
@@ -562,6 +575,25 @@ const categoryStyles = StyleSheet.create({
     fontSize: safeResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
     fontWeight: '600',
     color: Colors.background,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: safeResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.textSecondary,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: safeResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.error,
+    textAlign: 'center',
   },
 });
 

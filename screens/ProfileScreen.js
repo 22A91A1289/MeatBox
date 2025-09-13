@@ -1,676 +1,4 @@
-// import {
-//   View,
-//   Text,
-//   StyleSheet,
-//   TouchableOpacity,
-//   ScrollView,
-//   SafeAreaView,
-//   Image,
-//   StatusBar,
-// } from 'react-native';
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
-// import { Colors } from '../constants/Colors';
-// import ResponsiveUtils from '../utils/ResponsiveUtils';
-
-// const ProfileScreen = () => {
-//   const insets = useSafeAreaInsets();
-
-//   return (
-//     <SafeAreaView style={styles.container}>
-//       <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
-      
-//       {/* Header with decorative background */}
-//       <View style={[styles.headerContainer, { paddingTop: insets.top + ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 16) }]}>
-//         {/* Decorative food icons background */}
-//         <View style={styles.decorativeBackground}>
-//           <Text style={styles.foodIcon}>🍕</Text>
-//           <Text style={styles.foodIcon}>🍔</Text>
-//           <Text style={styles.foodIcon}>🌮</Text>
-//           <Text style={styles.foodIcon}>🍗</Text>
-//           <Text style={styles.foodIcon}>🥗</Text>
-//         </View>
-
-//         {/* Header content */}
-//         <View style={styles.header}>
-//           <TouchableOpacity style={styles.backButton}>
-//             <Text // import React from 'react';
-// style={styles.backIcon}>←</Text>
-//           </TouchableOpacity>
-
-//           <Text style={styles.headerTitle}>Profile</Text>
-
-//           <TouchableOpacity style={styles.notificationButton}>
-//             <Text style={styles.notificationIcon}>🔔</Text>
-//             <View style={styles.notificationDot} />
-//           </TouchableOpacity>
-//         </View>
-//       </View>
-
-//       <ScrollView 
-//         style={styles.scrollView} 
-//         contentContainerStyle={[
-//           styles.scrollContent, 
-//           { paddingBottom: ResponsiveUtils.getContentBottomPadding(insets) }
-//         ]}
-//         showsVerticalScrollIndicator={false}
-//       >
-//         {/* Profile Picture Section */}
-//         <View style={styles.profileSection}>
-//           <View style={styles.profileImageContainer}>
-//             <View style={[
-//               styles.profileImage,
-//               {
-//                 width: ResponsiveUtils.getResponsiveSize(80, 90, 100, 110),
-//                 height: ResponsiveUtils.getResponsiveSize(80, 90, 100, 110),
-//               }
-//             ]}>
-//               <Text style={styles.profileImagePlaceholder}>👤</Text>
-//             </View>
-//             <TouchableOpacity style={[
-//               styles.editProfileButton,
-//               {
-//                 width: ResponsiveUtils.getResponsiveSize(28, 30, 32, 36),
-//                 height: ResponsiveUtils.getResponsiveSize(28, 30, 32, 36),
-//               }
-//             ]}>
-//               <Text style={styles.editIcon}>✏️</Text>
-//             </TouchableOpacity>
-//           </View>
-//         </View>
-
-//         {/* Personal Info Section */}
-//         <View style={[styles.section, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-//           <Text style={styles.sectionTitle}>Personal Info</Text>
-//           <View style={styles.infoCard}>
-//             <View style={styles.infoRow}>
-//               <Text style={styles.infoLabel}>Your name</Text>
-//               <Text style={styles.infoValue}>Phani Suraj</Text>
-//             </View>
-//             <View style={styles.infoRow}>
-//               <Text style={styles.infoLabel}>Address</Text>
-//               <Text style={styles.infoValue}>Machavaram</Text>
-//             </View>
-//             <View style={styles.infoRow}>
-//               <Text style={styles.infoLabel}>Gender</Text>
-//               <Text style={styles.infoValue}>Male</Text>
-//             </View>
-//           </View>
-//         </View>
-
-//         {/* Contact Info Section */}
-//         <View style={[styles.section, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-//           <Text style={styles.sectionTitle}>Contact Info</Text>
-//           <View style={styles.infoCard}>
-//             <View style={styles.infoRow}>
-//               <Text style={styles.infoLabel}>Phone number</Text>
-//               <Text style={styles.infoValue}>+910102030405</Text>
-//             </View>
-//             <View style={styles.infoRow}>
-//               <Text style={styles.infoLabel}>Email</Text>
-//               <Text style={styles.infoValue}>surajtvsp@gmail.com</Text>
-//             </View>
-//           </View>
-//         </View>
-
-//         {/* Action Buttons */}
-//         <View style={[styles.actionSection, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-//           <View style={styles.infoCard}>
-//             <TouchableOpacity style={styles.logoutButton}>
-//               <Text style={styles.logoutText}>Logout</Text>
-//               <Text style={styles.logoutArrow}>→</Text>
-//             </TouchableOpacity>
-//           </View>
-
-//           <TouchableOpacity style={[
-//             styles.editButton,
-//             {
-//               marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 24),
-//               paddingVertical: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
-//             }
-//           ]}>
-//             <Text style={styles.editButtonText}>Edit</Text>
-//           </TouchableOpacity>
-//         </View>
-//       </ScrollView>
-//     </SafeAreaView>
-//   );
-// };
-
-// const styles = StyleSheet.create({
-//   container: {
-//     flex: 1,
-//     backgroundColor: Colors.background,
-//   },
-//   headerContainer: {
-//     position: 'relative',
-//     backgroundColor: '#FFF5F5', // Light pink background
-//   },
-//   decorativeBackground: {
-//     position: 'absolute',
-//     top: 0,
-//     left: 0,
-//     right: 0,
-//     bottom: 0,
-//     flexDirection: 'row',
-//     justifyContent: 'space-around',
-//     alignItems: 'center',
-//     opacity: 0.1,
-//     paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
-//   },
-//   foodIcon: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 16, 18, 20),
-//     opacity: 0.6,
-//   },
-//   header: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     justifyContent: 'space-between',
-//     paddingVertical: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
-//     paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
-//     position: 'relative',
-//     zIndex: 1,
-//   },
-//   backButton: {
-//     width: ResponsiveUtils.getResponsiveSize(36, 40, 44, 48),
-//     height: ResponsiveUtils.getResponsiveSize(36, 40, 44, 48),
-//     backgroundColor: '#FFF5F5',
-//     borderRadius: ResponsiveUtils.getResponsiveSpacing(6, 8, 10, 12),
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 1 },
-//     shadowOpacity: 0.1,
-//     shadowRadius: 2,
-//     elevation: 2,
-//   },
-//   backIcon: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(20, 22, 24, 26),
-//     color: Colors.text,
-//     fontWeight: 'bold',
-//   },
-//   headerTitle: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
-//     fontWeight: 'bold',
-//     color: Colors.text,
-//   },
-//   notificationButton: {
-//     width: ResponsiveUtils.getResponsiveSize(36, 40, 44, 48),
-//     height: ResponsiveUtils.getResponsiveSize(36, 40, 44, 48),
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     position: 'relative',
-//   },
-//   notificationIcon: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(18, 20, 22, 24),
-//   },
-//   notificationDot: {
-//     position: 'absolute',
-//     top: ResponsiveUtils.getResponsiveSpacing(6, 8, 10, 12),
-//     right: ResponsiveUtils.getResponsiveSpacing(6, 8, 10, 12),
-//     width: ResponsiveUtils.getResponsiveSize(6, 8, 10, 12),
-//     height: ResponsiveUtils.getResponsiveSize(6, 8, 10, 12),
-//     backgroundColor: Colors.primary,
-//     borderRadius: ResponsiveUtils.getResponsiveSize(3, 4, 5, 6),
-//   },
-//   scrollView: {
-//     flex: 1,
-//   },
-//   scrollContent: {
-//     flexGrow: 1,
-//   },
-//   profileSection: {
-//     alignItems: 'center',
-//     paddingVertical: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 24),
-//     backgroundColor: '#FFF5F5',
-//   },
-//   profileImageContainer: {
-//     position: 'relative',
-//   },
-//   profileImage: {
-//     borderRadius: ResponsiveUtils.getResponsiveSize(40, 45, 50, 55),
-//     backgroundColor: '#F0F0F0',
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     borderWidth: 3,
-//     borderColor: Colors.background,
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 2 },
-//     shadowOpacity: 0.1,
-//     shadowRadius: 4,
-//     elevation: 3,
-//   },
-//   profileImagePlaceholder: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(32, 36, 40, 44),
-//   },
-//   editProfileButton: {
-//     position: 'absolute',
-//     bottom: -5,
-//     right: -5,
-//     backgroundColor: Colors.primary,
-//     borderRadius: ResponsiveUtils.getResponsiveSize(14, 15, 16, 18),
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     borderWidth: 2,
-//     borderColor: Colors.background,
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 2 },
-//     shadowOpacity: 0.2,
-//     shadowRadius: 4,
-//     elevation: 4,
-//   },
-//   editIcon: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(10, 12, 14, 16),
-//     color: Colors.background,
-//   },
-//   section: {
-//     marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 24),
-//   },
-//   sectionTitle: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
-//     fontWeight: 'bold',
-//     color: Colors.text,
-//     marginBottom: ResponsiveUtils.getResponsiveSpacing(6, 8, 10, 12),
-//   },
-//   infoCard: {
-//     backgroundColor: Colors.card,
-//     borderRadius: ResponsiveUtils.getResponsiveSpacing(10, 12, 14, 16),
-//     padding: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 2 },
-//     shadowOpacity: 0.1,
-//     shadowRadius: 4,
-//     elevation: 3,
-//   },
-//   infoRow: {
-//     flexDirection: 'row',
-//     justifyContent: 'space-between',
-//     alignItems: 'center',
-//     paddingVertical: ResponsiveUtils.getResponsiveSpacing(6, 8, 10, 12),
-//   },
-//   infoLabel: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
-//     color: Colors.textSecondary,
-//     fontWeight: '500',
-//   },
-//   infoValue: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
-//     color: Colors.text,
-//     fontWeight: '600',
-//   },
-//   actionSection: {
-//     marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 24),
-//   },
-//   logoutButton: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     justifyContent: 'space-between',
-//     paddingVertical: ResponsiveUtils.getResponsiveSpacing(10, 12, 14, 16),
-//   },
-//   logoutText: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
-//     color: Colors.primary,
-//     fontWeight: '600',
-//   },
-//   logoutArrow: {
-//     color: Colors.primary,
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
-//     fontWeight: 'bold',
-//   },
-//   editButton: {
-//     backgroundColor: Colors.primary,
-//     borderRadius: ResponsiveUtils.getResponsiveSpacing(10, 12, 14, 16),
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 2 },
-//     shadowOpacity: 0.2,
-//     shadowRadius: 4,
-//     elevation: 4,
-//   },
-//   editButtonText: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 16, 18, 20),
-//     color: Colors.background,
-//     fontWeight: 'bold',
-//   },
-// });
-
-// export default ProfileScreen;
-// import React from 'react';
-// import {
-//   View,
-//   Text,
-//   StyleSheet,
-//   TouchableOpacity,
-//   ScrollView,
-//   SafeAreaView,
-//   Image,
-//   StatusBar,
-// } from 'react-native';
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
-// import { Colors } from '../constants/Colors';
-// import ResponsiveUtils from '../utils/ResponsiveUtils';
-
-// const ProfileScreen = () => {
-//   const insets = useSafeAreaInsets();
-
-//   return (
-//     <SafeAreaView style={styles.container}>
-//       <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
-      
-//       {/* Header with decorative background */}
-//       <View style={[styles.headerContainer, { paddingTop: insets.top + ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 16) }]}>
-//         {/* Decorative food icons background */}
-//         <View style={styles.decorativeBackground}>
-//           <Text style={styles.foodIcon}>🍕</Text>
-//           <Text style={styles.foodIcon}>🍔</Text>
-//           <Text style={styles.foodIcon}>🌮</Text>
-//           <Text style={styles.foodIcon}>🍗</Text>
-//           <Text style={styles.foodIcon}>🥗</Text>
-//           <Text style={styles.foodIcon}>🍝</Text>
-//           <Text style={styles.foodIcon}>🍤</Text>
-//           <Text style={styles.foodIcon}>🥙</Text>
-//           <Text style={styles.foodIcon}>🍱</Text>
-//           <Text style={styles.foodIcon}>🌯</Text>
-//         </View>
-
-//         {/* Header content */}
-//         <View style={styles.header}>
-//           <TouchableOpacity style={styles.backButton}>
-//             <Text style={styles.backIcon}>←</Text>
-//           </TouchableOpacity>
-
-//           <Text style={styles.headerTitle}>Profile</Text>
-
-//           <TouchableOpacity style={styles.notificationButton}>
-//             <Text style={styles.notificationIcon}>🔔</Text>
-//             <View style={styles.notificationDot} />
-//           </TouchableOpacity>
-//         </View>
-
-//         {/* Profile Picture Section */}
-//         <View style={styles.profileSection}>
-//           <View style={styles.profileImageContainer}>
-//             <Image 
-//               source={{ uri: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face' }} 
-//               style={styles.profileImage}
-//             />
-//             <TouchableOpacity style={styles.editProfileButton}>
-//               <Text style={styles.editIcon}>✏️</Text>
-//             </TouchableOpacity>
-//           </View>
-//         </View>
-//       </View>
-
-//       <ScrollView 
-//         style={styles.scrollView} 
-//         contentContainerStyle={[
-//           styles.scrollContent, 
-//           { paddingBottom: ResponsiveUtils.getContentBottomPadding(insets) }
-//         ]}
-//         showsVerticalScrollIndicator={false}
-//       >
-//         {/* Personal Info Section */}
-//         <View style={[styles.section, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-//           <Text style={styles.sectionTitle}>Personal Info</Text>
-//           <View style={styles.infoCard}>
-//             <View style={styles.infoRow}>
-//               <Text style={styles.infoLabel}>Your name</Text>
-//               <Text style={styles.infoValue}>Phani Suraj</Text>
-//             </View>
-//             <View style={[styles.infoRow, styles.infoRowBorder]}>
-//               <Text style={styles.infoLabel}>Address</Text>
-//               <Text style={styles.infoValue}>Machavaram</Text>
-//             </View>
-//             <View style={styles.infoRow}>
-//               <Text style={styles.infoLabel}>Gender</Text>
-//               <Text style={styles.infoValue}>Male</Text>
-//             </View>
-//           </View>
-//         </View>
-
-//         {/* Contact Info Section */}
-//         <View style={[styles.section, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-//           <Text style={styles.sectionTitle}>Contact Info</Text>
-//           <View style={styles.infoCard}>
-//             <View style={styles.infoRow}>
-//               <Text style={styles.infoLabel}>Phone number</Text>
-//               <Text style={styles.infoValue}>+910102030405</Text>
-//             </View>
-//             <View style={styles.infoRow}>
-//               <Text style={styles.infoLabel}>Email</Text>
-//               <Text style={styles.infoValue}>surajtvsp@gmail.com</Text>
-//             </View>
-//           </View>
-//         </View>
-
-//         {/* Action Buttons */}
-//         <View style={[styles.actionSection, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-//           <View style={styles.infoCard}>
-//             <TouchableOpacity style={styles.logoutButton}>
-//               <Text style={styles.logoutText}>Logout</Text>
-//               <Text style={styles.logoutIcon}>🚪</Text>
-//             </TouchableOpacity>
-//           </View>
-
-//           <TouchableOpacity style={styles.editButton}>
-//             <Text style={styles.editButtonText}>Edit</Text>
-//           </TouchableOpacity>
-//         </View>
-//       </ScrollView>
-//     </SafeAreaView>
-//   );
-// };
-
-// const styles = StyleSheet.create({
-//   container: {
-//     flex: 1,
-//     backgroundColor: Colors.background,
-//   },
-//   headerContainer: {
-//     position: 'relative',
-//     backgroundColor: '#FFF5F5', // Light pink background
-//   },
-//   decorativeBackground: {
-//     position: 'absolute',
-//     top: 0,
-//     left: 0,
-//     right: 0,
-//     bottom: 0,
-//     flexDirection: 'row',
-//     flexWrap: 'wrap',
-//     justifyContent: 'space-around',
-//     alignItems: 'center',
-//     opacity: 0.08,
-//     paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
-//   },
-//   foodIcon: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(20, 22, 24, 26),
-//     opacity: 0.6,
-//     margin: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
-//   },
-//   header: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     justifyContent: 'space-between',
-//     paddingVertical: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
-//     paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
-//     position: 'relative',
-//     zIndex: 1,
-//   },
-//   backButton: {
-//     width: ResponsiveUtils.getResponsiveSize(36, 40, 44, 48),
-//     height: ResponsiveUtils.getResponsiveSize(36, 40, 44, 48),
-//     backgroundColor: '#FFE8E8',
-//     borderRadius: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 1 },
-//     shadowOpacity: 0.1,
-//     shadowRadius: 2,
-//     elevation: 2,
-//   },
-//   backIcon: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(18, 20, 22, 24),
-//     color: Colors.primary,
-//     fontWeight: 'bold',
-//   },
-//   headerTitle: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(20, 22, 24, 26),
-//     fontWeight: 'bold',
-//     color: Colors.text,
-//   },
-//   notificationButton: {
-//     width: ResponsiveUtils.getResponsiveSize(36, 40, 44, 48),
-//     height: ResponsiveUtils.getResponsiveSize(36, 40, 44, 48),
-//     backgroundColor: '#FFE8E8',
-//     borderRadius: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     position: 'relative',
-//   },
-//   notificationIcon: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(18, 20, 22, 24),
-//     color: Colors.primary,
-//   },
-//   notificationDot: {
-//     position: 'absolute',
-//     top: ResponsiveUtils.getResponsiveSpacing(6, 8, 10, 12),
-//     right: ResponsiveUtils.getResponsiveSpacing(6, 8, 10, 12),
-//     width: ResponsiveUtils.getResponsiveSize(8, 10, 12, 14),
-//     height: ResponsiveUtils.getResponsiveSize(8, 10, 12, 14),
-//     backgroundColor: Colors.primary,
-//     borderRadius: ResponsiveUtils.getResponsiveSize(4, 5, 6, 7),
-//   },
-//   profileSection: {
-//     alignItems: 'center',
-//     paddingBottom: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
-//     backgroundColor: '#FFF5F5',
-//   },
-//   profileImageContainer: {
-//     position: 'relative',
-//   },
-//   profileImage: {
-//     width: ResponsiveUtils.getResponsiveSize(100, 110, 120, 130),
-//     height: ResponsiveUtils.getResponsiveSize(100, 110, 120, 130),
-//     borderRadius: ResponsiveUtils.getResponsiveSize(50, 55, 60, 65),
-//     backgroundColor: '#F0F0F0',
-//     borderWidth: 4,
-//     borderColor: Colors.background,
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 4 },
-//     shadowOpacity: 0.15,
-//     shadowRadius: 8,
-//     elevation: 8,
-//   },
-//   editProfileButton: {
-//     position: 'absolute',
-//     bottom: ResponsiveUtils.getResponsiveSpacing(2, 4, 6, 8),
-//     right: ResponsiveUtils.getResponsiveSpacing(2, 4, 6, 8),
-//     backgroundColor: Colors.primary,
-//     width: ResponsiveUtils.getResponsiveSize(28, 30, 32, 36),
-//     height: ResponsiveUtils.getResponsiveSize(28, 30, 32, 36),
-//     borderRadius: ResponsiveUtils.getResponsiveSize(14, 15, 16, 18),
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     borderWidth: 2,
-//     borderColor: Colors.background,
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 2 },
-//     shadowOpacity: 0.2,
-//     shadowRadius: 4,
-//     elevation: 4,
-//   },
-//   editIcon: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(12, 14, 16, 18),
-//   },
-//   scrollView: {
-//     flex: 1,
-//   },
-//   scrollContent: {
-//     flexGrow: 1,
-//   },
-//   section: {
-//     marginTop: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
-//   },
-//   sectionTitle: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(18, 20, 22, 24),
-//     fontWeight: 'bold',
-//     color: Colors.text,
-//     marginBottom: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
-//   },
-//   infoCard: {
-//     backgroundColor: Colors.card,
-//     borderRadius: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
-//     paddingVertical: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
-//     paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 2 },
-//     shadowOpacity: 0.08,
-//     shadowRadius: 8,
-//     elevation: 3,
-//   },
-//   infoRow: {
-//     flexDirection: 'row',
-//     justifyContent: 'space-between',
-//     alignItems: 'center',
-//     paddingVertical: ResponsiveUtils.getResponsiveSpacing(14, 16, 18, 20),
-//   },
-//   infoRowBorder: {
-//     borderTopWidth: 1,
-//     borderBottomWidth: 1,
-//     borderColor: '#F8F8F8',
-//   },
-//   infoLabel: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
-//     color: Colors.textSecondary,
-//     fontWeight: '500',
-//   },
-//   infoValue: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
-//     color: Colors.text,
-//     fontWeight: '600',
-//   },
-//   actionSection: {
-//     marginTop: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
-//   },
-//   logoutButton: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     justifyContent: 'space-between',
-//     paddingVertical: ResponsiveUtils.getResponsiveSpacing(14, 16, 18, 20),
-//   },
-//   logoutText: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
-//     color: Colors.primary,
-//     fontWeight: '600',
-//   },
-//   logoutIcon: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
-//   },
-//   editButton: {
-//     backgroundColor: Colors.primary,
-//     borderRadius: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     paddingVertical: ResponsiveUtils.getResponsiveSpacing(14, 16, 18, 20),
-//     marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 24),
-//     shadowColor: Colors.shadow,
-//     shadowOffset: { width: 0, height: 2 },
-//     shadowOpacity: 0.2,
-//     shadowRadius: 4,
-//     elevation: 4,
-//   },
-//   editButtonText: {
-//     fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
-//     color: Colors.background,
-//     fontWeight: 'bold',
-//   },
-// });
-
-// export default ProfileScreen;
-// screens/ProfileScreen.js
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -680,156 +8,628 @@ import {
   SafeAreaView,
   Image,
   StatusBar,
+  Alert,
+  Modal,
+  TextInput,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { launchImageLibrary } from 'react-native-image-picker';
 import { Colors } from '../constants/Colors';
 import ResponsiveUtils from '../utils/ResponsiveUtils';
+import { useAuth } from '../contexts/AuthContext';
+import apiService from '../services/ApiService';
 
 const ProfileScreen = ({ navigation }) => {
+  const { user, logout, isLoading: authLoading } = useAuth();
   const insets = useSafeAreaInsets();
+  const [userProfile, setUserProfile] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingProfile, setEditingProfile] = useState({
+    full_name: '',
+    email: '',
+    phone: '',
+    avatar_url: ''
+  });
+  const [isSaving, setIsSaving] = useState(false);
+  const [showNotificationsModal, setShowNotificationsModal] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [isLoadingNotifications, setIsLoadingNotifications] = useState(false);
+
+  // Load user profile from API
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        console.log('ProfileScreen: Loading user profile from API...');
+        
+        // Initialize API service
+        await apiService.init();
+        
+        const response = await apiService.getUserProfile();
+        
+        if (response.success) {
+          setUserProfile(response.data);
+          setEditingProfile({
+            full_name: response.data.full_name || '',
+            email: response.data.email || '',
+            phone: response.data.phone || '',
+            avatar_url: response.data.avatar_url || ''
+          });
+          console.log('ProfileScreen: Profile loaded:', response.data);
+        } else {
+          console.warn('ProfileScreen: Failed to load profile');
+          // Set default profile data
+          const defaultProfile = {
+            full_name: user?.name || 'User Name',
+            email: user?.email || 'user@example.com',
+            phone: '+91 00000 00000',
+            avatar_url: 'https://via.placeholder.com/100x100?text=User'
+          };
+          setUserProfile(defaultProfile);
+          setEditingProfile(defaultProfile);
+        }
+        
+    } catch (error) {
+      console.error('ProfileScreen: Error loading profile:', error);
+      
+      // Set default profile data on error
+      const defaultProfile = {
+        full_name: user?.name || 'User Name',
+        email: user?.email || 'user@example.com',
+        phone: '+91 00000 00000',
+        avatar_url: 'https://via.placeholder.com/100x100?text=User'
+      };
+      setUserProfile(defaultProfile);
+      setEditingProfile(defaultProfile);
+    } finally {
+      setIsLoading(false);
+    }
+    };
+
+    loadProfile();
+  }, []);
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Logout', 
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await logout();
+              // Navigation will be handled automatically by AuthNavigator
+              console.log('✅ Logout successful, user will be redirected to login screen');
+            } catch (error) {
+              console.error('Logout error:', error);
+              // Even if logout fails, clear local data
+              await logout();
+            }
+          }
+        }
+      ]
+    );
+  };
+
+  const handleEditProfile = () => {
+    setEditingProfile({
+      full_name: userProfile?.full_name || '',
+      email: userProfile?.email || '',
+      phone: userProfile?.phone || '',
+      avatar_url: userProfile?.avatar_url || ''
+    });
+    setShowEditModal(true);
+  };
+
+  const handleImagePicker = () => {
+    // Show options for image picker
+    Alert.alert(
+      'Select Image',
+      'Choose how you want to select your profile picture',
+      [
+        {
+          text: 'Camera',
+          onPress: () => openImagePicker('camera'),
+        },
+        {
+          text: 'Gallery',
+          onPress: () => openImagePicker('gallery'),
+        },
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+      ]
+    );
+  };
+
+  const openImagePicker = (source) => {
+    const options = {
+      mediaType: 'photo',
+      quality: 0.8,
+      maxWidth: 500,
+      maxHeight: 500,
+      includeBase64: false,
+      selectionLimit: 1,
+    };
+
+    console.log(`Opening image picker from ${source}...`);
+    
+    const pickerFunction = source === 'camera' 
+      ? require('react-native-image-picker').launchCamera 
+      : launchImageLibrary;
+    
+    pickerFunction(options, (response) => {
+      console.log('Image picker response:', response);
+      
+      if (response.didCancel) {
+        console.log('Image picker cancelled by user');
+        return;
+      }
+      
+      if (response.error) {
+        console.error('Image picker error:', response.error);
+        Alert.alert('Error', `Failed to pick image from ${source}. Please try again.`);
+        return;
+      }
+
+      if (response.assets && response.assets.length > 0) {
+        const imageUri = response.assets[0].uri;
+        console.log('Image selected:', imageUri);
+        
+        setEditingProfile(prev => ({
+          ...prev,
+          avatar_url: imageUri
+        }));
+        
+        // Also update the main profile immediately for preview
+        setUserProfile(prev => ({
+          ...prev,
+          avatar_url: imageUri
+        }));
+        
+        Alert.alert('Success', 'Image selected successfully!');
+      } else {
+        console.log('No image selected');
+        Alert.alert('No Image', 'No image was selected.');
+      }
+    });
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+      setIsSaving(true);
+      
+      // Update local profile state
+      setUserProfile(editingProfile);
+      
+      // Try to save to API
+      try {
+        await apiService.init();
+        const response = await apiService.updateUserProfile(editingProfile);
+        
+        if (response.success) {
+          console.log('ProfileScreen: Profile updated successfully');
+          Alert.alert('Success', 'Profile updated successfully!');
+        } else {
+          console.warn('ProfileScreen: Failed to update profile on server');
+          Alert.alert('Success', 'Profile updated locally!');
+        }
+      } catch (apiError) {
+        console.warn('ProfileScreen: API update failed, saved locally:', apiError);
+        Alert.alert('Success', 'Profile updated locally!');
+      }
+      
+      setShowEditModal(false);
+    } catch (error) {
+      console.error('ProfileScreen: Error saving profile:', error);
+      Alert.alert('Error', 'Failed to save profile');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingProfile({
+      full_name: userProfile?.full_name || '',
+      email: userProfile?.email || '',
+      phone: userProfile?.phone || '',
+      avatar_url: userProfile?.avatar_url || ''
+    });
+    setShowEditModal(false);
+  };
+
+  const handleOrderNotifications = () => {
+    setShowNotificationsModal(true);
+    loadOrderNotifications();
+  };
+
+  const loadOrderNotifications = async () => {
+    try {
+      setIsLoadingNotifications(true);
+      
+      // Load notifications from local storage and API
+      let localNotifications = [];
+      let apiNotifications = [];
+      
+      // Load from local storage
+      try {
+        const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+        const localOrdersData = await AsyncStorage.getItem('localOrders');
+        if (localOrdersData) {
+          const localOrders = JSON.parse(localOrdersData);
+          localNotifications = localOrders.map(order => ({
+            id: `notif_${order.id}`,
+            type: 'order',
+            title: 'Order Update',
+            message: `Your order ${order.order_number} is ${order.status}`,
+            timestamp: order.created_at,
+            orderId: order.id,
+            status: order.status,
+            isRead: false
+          }));
+        }
+      } catch (localError) {
+        console.warn('Error loading local notifications:', localError);
+      }
+      
+      // Load from API
+      try {
+        await apiService.init();
+        const response = await apiService.getUserOrders();
+        if (response.success && Array.isArray(response.data)) {
+          apiNotifications = response.data.map(order => ({
+            id: `notif_api_${order.id}`,
+            type: 'order',
+            title: 'Order Update',
+            message: `Your order ${order.order_number || order.id} is ${order.status}`,
+            timestamp: order.created_at || new Date().toISOString(),
+            orderId: order.id,
+            status: order.status,
+            isRead: false
+          }));
+        }
+      } catch (apiError) {
+        console.warn('Error loading API notifications:', apiError);
+      }
+      
+      // Combine and sort notifications
+      const allNotifications = [...localNotifications, ...apiNotifications];
+      allNotifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      
+      setNotifications(allNotifications);
+      console.log('Notifications loaded:', allNotifications.length);
+      
+    } catch (error) {
+      console.error('Error loading notifications:', error);
+      setNotifications([]);
+    } finally {
+      setIsLoadingNotifications(false);
+    }
+  };
+
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'confirmed':
+        return 'checkmark-circle';
+      case 'preparing':
+        return 'restaurant';
+      case 'ready_for_pickup':
+        return 'cube';
+      case 'out_for_delivery':
+        return 'car';
+      case 'delivered':
+        return 'home';
+      default:
+        return 'receipt';
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'confirmed':
+        return '#4CAF50';
+      case 'preparing':
+        return '#FF5722';
+      case 'ready_for_pickup':
+        return '#FF9800';
+      case 'out_for_delivery':
+        return '#2196F3';
+      case 'delivered':
+        return '#9C27B0';
+      default:
+        return Colors.primary;
+    }
+  };
+
+  const renderHeader = () => (
+    <View style={[styles.header, { paddingTop: insets.top + ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 16) }]}>
+      <TouchableOpacity 
+        style={styles.backButton} 
+        onPress={() => navigation.goBack()}
+      >
+        <Ionicons name="chevron-back" size={24} color={Colors.primary} />
+      </TouchableOpacity>
+      <Text style={styles.headerTitle}>Profile</Text>
+      <View style={styles.headerSpacer} />
+    </View>
+  );
+
+  const renderProfileInfo = () => (
+    <View style={styles.profileSection}>
+      <View style={styles.avatarContainer}>
+        <Image 
+          source={{ uri: userProfile?.avatar_url || 'https://via.placeholder.com/100x100?text=User' }} 
+          style={styles.avatar} 
+        />
+        <TouchableOpacity 
+          style={styles.editAvatarButton}
+          onPress={handleImagePicker}
+        >
+          <Ionicons name="camera" size={20} color={Colors.background} />
+        </TouchableOpacity>
+      </View>
+      <Text style={styles.userName}>{userProfile?.full_name || 'User Name'}</Text>
+      <Text style={styles.userEmail}>{userProfile?.email || 'user@example.com'}</Text>
+      <Text style={styles.userPhone}>{userProfile?.phone || '+91 00000 00000'}</Text>
+      
+      <TouchableOpacity 
+        style={styles.editProfileButton}
+        onPress={handleEditProfile}
+      >
+        <Ionicons name="create-outline" size={16} color={Colors.primary} />
+        <Text style={styles.editProfileText}>Edit Profile</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  const renderMenuItems = () => (
+    <View style={styles.menuSection}>
+      <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('MyOrders')}>
+        <Ionicons name="receipt-outline" size={24} color={Colors.primary} />
+        <Text style={styles.menuText}>My Orders</Text>
+        <Ionicons name="chevron-forward" size={20} color={Colors.textSecondary} />
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Cart')}>
+        <Ionicons name="cart-outline" size={24} color={Colors.primary} />
+        <Text style={styles.menuText}>My Cart</Text>
+        <Ionicons name="chevron-forward" size={20} color={Colors.textSecondary} />
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.menuItem} onPress={handleOrderNotifications}>
+        <Ionicons name="notifications-outline" size={24} color={Colors.primary} />
+        <Text style={styles.menuText}>Order Notifications</Text>
+        <Ionicons name="chevron-forward" size={20} color={Colors.textSecondary} />
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.menuItem} onPress={handleLogout}>
+        <Ionicons name="log-out-outline" size={24} color={Colors.error} />
+        <Text style={[styles.menuText, { color: Colors.error }]}>Logout</Text>
+        <Ionicons name="chevron-forward" size={20} color={Colors.textSecondary} />
+      </TouchableOpacity>
+    </View>
+  );
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading profile...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        {renderHeader()}
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity 
+            style={styles.retryButton}
+            onPress={() => {
+              setError(null);
+              loadProfile();
+            }}
+          >
+            <Text style={styles.retryButtonText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const renderEditModal = () => (
+    <Modal
+      visible={showEditModal}
+      animationType="slide"
+      presentationStyle="pageSheet"
+    >
+      <SafeAreaView style={styles.modalContainer}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        
+        {/* Modal Header */}
+        <View style={styles.modalHeader}>
+          <TouchableOpacity onPress={handleCancelEdit}>
+            <Text style={styles.cancelButton}>Cancel</Text>
+          </TouchableOpacity>
+          <Text style={styles.modalTitle}>Edit Profile</Text>
+          <TouchableOpacity onPress={handleSaveProfile} disabled={isSaving}>
+            <Text style={[styles.saveButton, isSaving && styles.saveButtonDisabled]}>
+              {isSaving ? 'Saving...' : 'Save'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView style={styles.modalContent} showsVerticalScrollIndicator={false}>
+          {/* Profile Image */}
+          <View style={styles.editAvatarSection}>
+            <TouchableOpacity style={styles.editAvatarContainer} onPress={handleImagePicker}>
+              <Image 
+                source={{ uri: editingProfile.avatar_url || 'https://via.placeholder.com/100x100?text=User' }} 
+                style={styles.editAvatar} 
+              />
+              <View style={styles.editAvatarOverlay}>
+                <Ionicons name="camera" size={24} color={Colors.background} />
+                <Text style={styles.editAvatarText}>Change Photo</Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+
+          {/* Form Fields */}
+          <View style={styles.formSection}>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Full Name</Text>
+              <TextInput
+                style={styles.textInput}
+                value={editingProfile.full_name}
+                onChangeText={(text) => setEditingProfile(prev => ({ ...prev, full_name: text }))}
+                placeholder="Enter your full name"
+                placeholderTextColor={Colors.textSecondary}
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Email</Text>
+              <TextInput
+                style={styles.textInput}
+                value={editingProfile.email}
+                onChangeText={(text) => setEditingProfile(prev => ({ ...prev, email: text }))}
+                placeholder="Enter your email"
+                placeholderTextColor={Colors.textSecondary}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Phone Number</Text>
+              <TextInput
+                style={styles.textInput}
+                value={editingProfile.phone}
+                onChangeText={(text) => setEditingProfile(prev => ({ ...prev, phone: text }))}
+                placeholder="Enter your phone number"
+                placeholderTextColor={Colors.textSecondary}
+                keyboardType="phone-pad"
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
+
+  const renderNotificationsModal = () => (
+    <Modal
+      visible={showNotificationsModal}
+      animationType="slide"
+      presentationStyle="pageSheet"
+    >
+      <SafeAreaView style={styles.modalContainer}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+        
+        {/* Modal Header */}
+        <View style={styles.modalHeader}>
+          <TouchableOpacity onPress={() => setShowNotificationsModal(false)}>
+            <Text style={styles.cancelButton}>Close</Text>
+          </TouchableOpacity>
+          <Text style={styles.modalTitle}>Order Notifications</Text>
+          <TouchableOpacity onPress={loadOrderNotifications} disabled={isLoadingNotifications}>
+            <Ionicons 
+              name="refresh-outline" 
+              size={20} 
+              color={isLoadingNotifications ? Colors.textSecondary : Colors.primary} 
+            />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView style={styles.modalContent} showsVerticalScrollIndicator={false}>
+          {isLoadingNotifications ? (
+            <View style={styles.loadingContainer}>
+              <Text style={styles.loadingText}>Loading notifications...</Text>
+            </View>
+          ) : notifications.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <Ionicons name="notifications-off-outline" size={60} color={Colors.textSecondary} />
+              <Text style={styles.emptyTitle}>No Notifications</Text>
+              <Text style={styles.emptySubtitle}>You don't have any order notifications yet.</Text>
+            </View>
+          ) : (
+            <View style={styles.notificationsList}>
+              {notifications.map((notification, index) => (
+                <TouchableOpacity 
+                  key={notification.id} 
+                  style={styles.notificationItem}
+                  onPress={() => {
+                    // Navigate to order status if orderId exists
+                    if (notification.orderId) {
+                      setShowNotificationsModal(false);
+                      navigation.navigate('OrderStatus', {
+                        orderId: notification.orderId,
+                        order: {
+                          id: notification.orderId,
+                          status: notification.status
+                        }
+                      });
+                    }
+                  }}
+                >
+                  <View style={styles.notificationIcon}>
+                    <Ionicons 
+                      name={getStatusIcon(notification.status)} 
+                      size={24} 
+                      color={getStatusColor(notification.status)} 
+                    />
+                  </View>
+                  <View style={styles.notificationContent}>
+                    <Text style={styles.notificationTitle}>{notification.title}</Text>
+                    <Text style={styles.notificationMessage}>{notification.message}</Text>
+                    <Text style={styles.notificationTime}>
+                      {new Date(notification.timestamp).toLocaleString()}
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
       
-      {/* Header with decorative background */}
-      <View style={[styles.headerContainer, { paddingTop: insets.top + ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 16) }]}>
-        {/* Decorative food icons background */}
-        <View style={styles.decorativeBackground}>
-          <Ionicons name="pizza" size={20} color="#FFF" style={styles.foodIcon} />
-          <MaterialIcons name="fastfood" size={22} color="#FFF" style={styles.foodIcon} />
-          <Ionicons name="restaurant" size={20} color="#FFF" style={styles.foodIcon} />
-          <MaterialIcons name="local-pizza" size={24} color="#FFF" style={styles.foodIcon} />
-          <Ionicons name="ice-cream" size={18} color="#FFF" style={styles.foodIcon} />
-          <MaterialIcons name="cake" size={22} color="#FFF" style={styles.foodIcon} />
-          <Ionicons name="cafe" size={20} color="#FFF" style={styles.foodIcon} />
-          <MaterialIcons name="local-dining" size={24} color="#FFF" style={styles.foodIcon} />
-        </View>
-
-        {/* Header content */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.navigate('Home')}>
-            <Ionicons name="chevron-back" size={24} color={Colors.primary} />
-          </TouchableOpacity>
-
-          <Text style={styles.headerTitle}>Profile</Text>
-
-          <TouchableOpacity style={styles.notificationButton}>
-            <Ionicons name="notifications-outline" size={24} color={Colors.primary} />
-            <View style={styles.notificationDot} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Profile Picture Section */}
-        <View style={styles.profileSection}>
-          <View style={styles.profileImageContainer}>
-            <Image 
-              source={{ uri: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face' }} 
-              style={styles.profileImage}
-            />
-            <TouchableOpacity style={styles.editProfileButton}>
-              <Ionicons name="create-outline" size={16} color={Colors.background} />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-
-      <ScrollView 
-        style={styles.scrollView} 
+      {renderHeader()}
+      
+      <ScrollView
+        style={styles.scrollView}
         contentContainerStyle={[
-          styles.scrollContent, 
+          styles.scrollContent,
           { paddingBottom: ResponsiveUtils.getContentBottomPadding(insets) }
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* My Orders Quick Access */}
-        <View style={[styles.section, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-          <TouchableOpacity 
-            style={styles.myOrdersCard}
-            onPress={() => navigation.navigate('MyOrders')}
-          >
-            <View style={styles.myOrdersContent}>
-              <View style={styles.myOrdersIconContainer}>
-                <Ionicons name="receipt-outline" size={24} color={Colors.primary} />
-              </View>
-              <View style={styles.myOrdersTextContainer}>
-                <Text style={styles.myOrdersTitle}>My Orders</Text>
-                <Text style={styles.myOrdersSubtitle}>View your order history</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={Colors.textSecondary} />
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* Personal Info Section */}
-        <View style={[styles.section, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-          <Text style={styles.sectionTitle}>Personal Info</Text>
-          <View style={styles.infoCard}>
-            <View style={styles.infoRow}>
-              <View style={styles.infoRowLeft}>
-                <MaterialIcons name="person-outline" size={20} color={Colors.textSecondary} />
-                <Text style={styles.infoLabel}>Your name</Text>
-              </View>
-              <Text style={styles.infoValue}>Phani Suraj</Text>
-            </View>
-            <View style={[styles.infoRow, styles.infoRowBorder]}>
-              <View style={styles.infoRowLeft}>
-                <Ionicons name="location-outline" size={20} color={Colors.textSecondary} />
-                <Text style={styles.infoLabel}>Address</Text>
-              </View>
-              <Text style={styles.infoValue}>Machavaram</Text>
-            </View>
-            <View style={styles.infoRow}>
-              <View style={styles.infoRowLeft}>
-                <Ionicons name="male-female-outline" size={20} color={Colors.textSecondary} />
-                <Text style={styles.infoLabel}>Gender</Text>
-              </View>
-              <Text style={styles.infoValue}>Male</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Contact Info Section */}
-        <View style={[styles.section, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-          <Text style={styles.sectionTitle}>Contact Info</Text>
-          <View style={styles.infoCard}>
-            <View style={styles.infoRow}>
-              <View style={styles.infoRowLeft}>
-                <Ionicons name="call-outline" size={20} color={Colors.textSecondary} />
-                <Text style={styles.infoLabel}>Phone number</Text>
-              </View>
-              <Text style={styles.infoValue}>+910102030405</Text>
-            </View>
-            <View style={styles.infoRow}>
-              <View style={styles.infoRowLeft}>
-                <Ionicons name="mail-outline" size={20} color={Colors.textSecondary} />
-                <Text style={styles.infoLabel}>Email</Text>
-              </View>
-              <Text style={styles.infoValue}>surajtvsp@gmail.com</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Action Buttons */}
-        <View style={[styles.actionSection, { paddingHorizontal: ResponsiveUtils.getResponsivePadding() }]}>
-          <View style={styles.infoCard}>
-            <TouchableOpacity style={styles.logoutButton}>
-              <View style={styles.logoutLeft}>
-                <Ionicons name="log-out-outline" size={20} color={Colors.primary} />
-                <Text style={styles.logoutText}>Logout</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={Colors.textSecondary} />
-            </TouchableOpacity>
-          </View>
-
-          <TouchableOpacity style={styles.editButton}>
-            <Ionicons name="create-outline" size={18} color={Colors.background} style={styles.editButtonIcon} />
-            <Text style={styles.editButtonText}>Edit Profile</Text>
-          </TouchableOpacity>
-        </View>
+        {renderProfileInfo()}
+        {renderMenuItems()}
       </ScrollView>
+      {renderEditModal()}
+      {renderNotificationsModal()}
     </SafeAreaView>
   );
 };
@@ -839,247 +639,292 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  headerContainer: {
-    position: 'relative',
-    backgroundColor: '#FFF5F5',
-  },
-  decorativeBackground: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    opacity: 0.06,
-    paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
-  },
-  foodIcon: {
-    margin: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
     paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
-    position: 'relative',
-    zIndex: 1,
+    paddingBottom: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+    backgroundColor: Colors.background,
   },
   backButton: {
     width: ResponsiveUtils.getResponsiveSize(40, 44, 48, 52),
     height: ResponsiveUtils.getResponsiveSize(40, 44, 48, 52),
-    backgroundColor: '#FFE8E8',
+    backgroundColor: '#FFF5F5',
     borderRadius: ResponsiveUtils.getResponsiveSpacing(10, 12, 14, 16),
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
   },
   headerTitle: {
     fontSize: ResponsiveUtils.getResponsiveFontSize(20, 22, 24, 26),
     fontWeight: 'bold',
     color: Colors.text,
   },
-  notificationButton: {
+  headerSpacer: {
     width: ResponsiveUtils.getResponsiveSize(40, 44, 48, 52),
-    height: ResponsiveUtils.getResponsiveSize(40, 44, 48, 52),
-    backgroundColor: '#FFE8E8',
-    borderRadius: ResponsiveUtils.getResponsiveSpacing(10, 12, 14, 16),
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  notificationDot: {
-    position: 'absolute',
-    top: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
-    right: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
-    width: ResponsiveUtils.getResponsiveSize(8, 10, 12, 14),
-    height: ResponsiveUtils.getResponsiveSize(8, 10, 12, 14),
-    backgroundColor: Colors.primary,
-    borderRadius: ResponsiveUtils.getResponsiveSize(4, 5, 6, 7),
-  },
-  profileSection: {
-    alignItems: 'center',
-    paddingBottom: ResponsiveUtils.getResponsiveSpacing(20, 24, 28, 32),
-    backgroundColor: '#FFF5F5',
-    position: 'relative',
-    zIndex: 1,
-  },
-  profileImageContainer: {
-    position: 'relative',
-  },
-  profileImage: {
-    width: ResponsiveUtils.getResponsiveSize(120, 130, 140, 150),
-    height: ResponsiveUtils.getResponsiveSize(120, 130, 140, 150),
-    borderRadius: ResponsiveUtils.getResponsiveSize(60, 65, 70, 75),
-    backgroundColor: '#F0F0F0',
-    borderWidth: 4,
-    borderColor: Colors.background,
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  editProfileButton: {
-    position: 'absolute',
-    bottom: ResponsiveUtils.getResponsiveSpacing(2, 4, 6, 8),
-    right: ResponsiveUtils.getResponsiveSpacing(2, 4, 6, 8),
-    backgroundColor: Colors.primary,
-    width: ResponsiveUtils.getResponsiveSize(32, 36, 40, 44),
-    height: ResponsiveUtils.getResponsiveSize(32, 36, 40, 44),
-    borderRadius: ResponsiveUtils.getResponsiveSize(16, 18, 20, 22),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: Colors.background,
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 6,
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    flexGrow: 1,
+    paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
   },
-  section: {
-    marginTop: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
-  },
-  myOrdersCard: {
-    backgroundColor: Colors.card,
-    borderRadius: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
-    marginBottom: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 16),
-  },
-  myOrdersContent: {
-    flexDirection: 'row',
+  profileSection: {
     alignItems: 'center',
-    padding: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(24, 28, 32, 36),
   },
-  myOrdersIconContainer: {
-    width: ResponsiveUtils.getResponsiveSize(48, 52, 56, 60),
-    height: ResponsiveUtils.getResponsiveSize(48, 52, 56, 60),
-    backgroundColor: '#FFF5F5',
-    borderRadius: ResponsiveUtils.getResponsiveSize(24, 26, 28, 30),
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+  avatarContainer: {
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
   },
-  myOrdersTextContainer: {
-    flex: 1,
+  avatar: {
+    width: ResponsiveUtils.getResponsiveSize(80, 90, 100, 110),
+    height: ResponsiveUtils.getResponsiveSize(80, 90, 100, 110),
+    borderRadius: ResponsiveUtils.getResponsiveSize(40, 45, 50, 55),
   },
-  myOrdersTitle: {
-    fontSize: ResponsiveUtils.getResponsiveFontSize(18, 20, 22, 24),
-    fontWeight: '600',
+  userName: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(20, 22, 24, 26),
+    fontWeight: 'bold',
     color: Colors.text,
-    marginBottom: ResponsiveUtils.getResponsiveSpacing(2, 3, 4, 5),
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(4, 6, 8, 10),
   },
-  myOrdersSubtitle: {
+  userEmail: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
+    color: Colors.textSecondary,
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(2, 4, 6, 8),
+  },
+  userPhone: {
     fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
     color: Colors.textSecondary,
   },
-  sectionTitle: {
+  menuSection: {
+    backgroundColor: Colors.background,
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+    paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  menuText: {
+    flex: 1,
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+    color: Colors.text,
+    marginLeft: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.textSecondary,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 18, 20, 22),
+    color: Colors.error,
+    textAlign: 'center',
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+  },
+  retryButton: {
+    backgroundColor: Colors.primary,
+    paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(24, 28, 32, 36),
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+  },
+  retryButtonText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+    fontWeight: 'bold',
+    color: Colors.background,
+  },
+  // New styles for enhanced profile
+  editAvatarButton: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: Colors.primary,
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+    width: ResponsiveUtils.getResponsiveSize(32, 36, 40, 44),
+    height: ResponsiveUtils.getResponsiveSize(32, 36, 40, 44),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: Colors.background,
+  },
+  editProfileButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F8F9FA',
+    paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(10, 12, 14, 16),
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+    marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+    gap: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+  },
+  editProfileText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
+    fontWeight: '600',
+    color: Colors.primary,
+  },
+  // Modal styles
+  modalContainer: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  cancelButton: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+    color: Colors.textSecondary,
+  },
+  modalTitle: {
     fontSize: ResponsiveUtils.getResponsiveFontSize(18, 20, 22, 24),
     fontWeight: 'bold',
     color: Colors.text,
-    marginBottom: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
   },
-  infoCard: {
-    backgroundColor: Colors.card,
-    borderRadius: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
-    paddingVertical: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
-    paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
-  },
-  infoRowLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  infoRowBorder: {
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: '#F8F8F8',
-  },
-  infoLabel: {
+  saveButton: {
     fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
-    color: Colors.textSecondary,
-    fontWeight: '500',
-    marginLeft: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
-  },
-  infoValue: {
-    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
-    color: Colors.text,
-    fontWeight: '600',
-  },
-  actionSection: {
-    marginTop: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 28),
-  },
-  logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
-  },
-  logoutLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  logoutText: {
-    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+    fontWeight: 'bold',
     color: Colors.primary,
-    fontWeight: '600',
-    marginLeft: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
   },
-  editButton: {
+  saveButtonDisabled: {
+    color: Colors.textSecondary,
+  },
+  modalContent: {
+    flex: 1,
+    paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
+  },
+  editAvatarSection: {
+    alignItems: 'center',
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(24, 28, 32, 36),
+  },
+  editAvatarContainer: {
+    position: 'relative',
+  },
+  editAvatar: {
+    width: ResponsiveUtils.getResponsiveSize(120, 130, 140, 150),
+    height: ResponsiveUtils.getResponsiveSize(120, 130, 140, 150),
+    borderRadius: ResponsiveUtils.getResponsiveSize(60, 65, 70, 75),
+  },
+  editAvatarOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
     backgroundColor: Colors.primary,
-    borderRadius: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
-    flexDirection: 'row',
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(20, 22, 24, 26),
+    paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
-    marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 24),
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 6,
+    gap: ResponsiveUtils.getResponsiveSpacing(4, 5, 6, 7),
   },
-  editButtonIcon: {
-    marginRight: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
-  },
-  editButtonText: {
-    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+  editAvatarText: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(10, 11, 12, 13),
     color: Colors.background,
+    fontWeight: '600',
+  },
+  formSection: {
+    gap: ResponsiveUtils.getResponsiveSpacing(20, 24, 28, 32),
+  },
+  inputGroup: {
+    gap: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+  },
+  inputLabel: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
+    fontWeight: '600',
+    color: Colors.text,
+  },
+  textInput: {
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+    paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(14, 16, 18, 20),
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+    color: Colors.text,
+  },
+  // Notifications modal styles
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(60, 70, 80, 90),
+  },
+  emptyTitle: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(18, 20, 22, 24),
     fontWeight: 'bold',
+    color: Colors.text,
+    marginTop: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(8, 10, 12, 14),
+  },
+  emptySubtitle: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    paddingHorizontal: ResponsiveUtils.getResponsivePadding(),
+  },
+  notificationsList: {
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+  },
+  notificationItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.background,
+    paddingHorizontal: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+    paddingVertical: ResponsiveUtils.getResponsiveSpacing(16, 18, 20, 22),
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+    borderRadius: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+    borderWidth: 1,
+    borderColor: '#F0F0F0',
+    shadowColor: Colors.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  notificationIcon: {
+    width: ResponsiveUtils.getResponsiveSize(48, 52, 56, 60),
+    height: ResponsiveUtils.getResponsiveSize(48, 52, 56, 60),
+    borderRadius: ResponsiveUtils.getResponsiveSize(24, 26, 28, 30),
+    backgroundColor: '#F8F9FA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: ResponsiveUtils.getResponsiveSpacing(12, 14, 16, 18),
+  },
+  notificationContent: {
+    flex: 1,
+  },
+  notificationTitle: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(16, 17, 18, 19),
+    fontWeight: 'bold',
+    color: Colors.text,
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(4, 5, 6, 7),
+  },
+  notificationMessage: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(14, 15, 16, 17),
+    color: Colors.textSecondary,
+    marginBottom: ResponsiveUtils.getResponsiveSpacing(4, 5, 6, 7),
+  },
+  notificationTime: {
+    fontSize: ResponsiveUtils.getResponsiveFontSize(12, 13, 14, 15),
+    color: Colors.textSecondary,
   },
 });
 
